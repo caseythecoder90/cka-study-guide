@@ -53,9 +53,12 @@ Managed services (GKE, EKS, AKS) do this with a button or one command. On a kube
 
 ### Step 0, on every node: point apt at the new minor
 
-Since 2023 the packages come from `pkgs.k8s.io`, with **one repository per minor version**. Until you change it, apt only sees `1.36` patches.
+A **package repository** is the server `apt` downloads packages from. kubeadm, kubelet and kubectl aren't in Ubuntu's own repositories, so a kubeadm install adds the Kubernetes project's repository: one line in `/etc/apt/sources.list.d/kubernetes.list`, plus a signing key in `/etc/apt/keyrings/` so apt trusts what it downloads.
+
+Since 2023 that repository is `pkgs.k8s.io`, with **one repository per minor version** (`.../v1.36/deb/`). It holds only that minor's patches, so until you change the line, apt only sees `1.36.x`. This applies to any current cluster, whatever its version; the old `apt.kubernetes.io` repository, which held every version, is gone.
 
 ```bash
+cat /etc/apt/sources.list.d/kubernetes.list   # which minor this node points at
 sudo sed -i 's|/v1.36/|/v1.37/|' /etc/apt/sources.list.d/kubernetes.list
 #   deb [signed-by=/etc/apt/keyrings/kubernetes-apt-keyring.gpg] https://pkgs.k8s.io/core:/stable:/v1.37/deb/ /
 sudo apt-get update
