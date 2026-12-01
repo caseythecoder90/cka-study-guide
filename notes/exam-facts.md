@@ -283,4 +283,19 @@ ETCDCTL_API=3 etcdctl snapshot save /path/snap.db \
   --key=/etc/kubernetes/pki/etcd/server.key
 ```
 
-The cert paths are in `/etc/kubernetes/manifests/etcd.yaml` (`--trusted-ca-file`, `--cert-file`, `--key-file`) — read them from there instead of memorizing. `snapshot save` stays in `etcdctl` because it needs the running server. **Restore is `etcdutl snapshot restore`** on etcd v3.6 and later (what current kubeadm deploys); full restore steps are added when Cluster Maintenance is written.
+The cert paths are in `/etc/kubernetes/manifests/etcd.yaml` (`--trusted-ca-file`, `--cert-file`, `--key-file`) — read them from there instead of memorizing. `snapshot save` stays in `etcdctl` because it needs the running server. **Restore is `etcdutl snapshot restore`** on etcd v3.6 and later (what current kubeadm deploys).
+
+Restore on kubeadm ([06-04](06-cluster-maintenance/04-backup-and-restore-methods.md)):
+
+```bash
+etcdutl snapshot restore /opt/backup/etcd-snapshot.db --data-dir /var/lib/etcd-from-backup
+vi /etc/kubernetes/manifests/etcd.yaml     # volume etcd-data: hostPath.path -> /var/lib/etcd-from-backup
+```
+
+| Rule | Value |
+|---|---|
+| What to change | Only the `hostPath` of volume `etcd-data`; the container's `--data-dir` stays `/var/lib/etcd` |
+| Verify a snapshot | `etcdutl snapshot status file.db -w table` (`etcdctl snapshot status` removed in 3.6, like `etcdutl backup`) |
+| Safe order | Stop API servers (move `kube-apiserver.yaml` out of manifests) → restore → start them. Update `etcd.local.dataDir` in the `kubeadm-config` ConfigMap |
+| `k get all` | Workload kinds and Services only: misses ConfigMaps, Secrets, PVCs, Ingress, RBAC, CRDs |
+| Volume data | Not in etcd or manifests: storage snapshots, CSI `VolumeSnapshot`, Velero |

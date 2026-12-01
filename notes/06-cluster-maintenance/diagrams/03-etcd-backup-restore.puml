@@ -1,0 +1,19 @@
+@startuml
+!include ../../../tools/diagrams/cka-theme.puml
+left to right direction
+
+rectangle "Restore: build a new data directory, point etcd at it" <<group>> {
+  rectangle "etcdutl snapshot restore\n<size:11>into /var/lib/etcd-from-backup</size>" as r1 <<accent>>
+  rectangle "edit etcd.yaml\n<size:11>hostPath of volume etcd-data</size>\n<size:11>→ /var/lib/etcd-from-backup</size>" as r2 <<plain>>
+  rectangle "kubelet recreates etcd\n<size:11>API server serves the</size>\n<size:11>restored state</size>" as r3 <<good>>
+  r1 --> r2
+  r2 --> r3
+}
+rectangle "Backup: etcd is running" <<groupGood>> {
+  rectangle "etcd static Pod\n<size:11>data in /var/lib/etcd</size>" as b1 <<plain>>
+  rectangle "etcdctl snapshot save\n<size:11>endpoint + CA, cert, key flags</size>" as b2 <<accent>>
+  rectangle "snapshot.db\n<size:11>check: etcdutl snapshot status</size>" as b3 <<good>>
+  b1 --> b2
+  b2 --> b3
+}
+@enduml
