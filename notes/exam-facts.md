@@ -230,6 +230,8 @@
 | Request checks | Authentication (401) → authorization (403) → admission | [07-01](07-security/01-kubernetes-security-primitives.md) |
 | Users | No User objects: a name from a credential (client cert CN = user, O = groups). Machines use ServiceAccounts | [07-01](07-security/01-kubernetes-security-primitives.md) |
 | Authentication methods | X.509 client certs (`--client-ca-file`), ServiceAccount tokens, OIDC, webhook, static token file (`--token-auth-file`, not production). Basic-auth password file removed in 1.19. LDAP only through OIDC or webhook | [07-01](07-security/01-kubernetes-security-primitives.md) |
+| Static token file | `--token-auth-file`, CSV `token,user,uid[,"g1,g2"]`. Tokens never expire; changes need an API server restart. On kubeadm add a volumeMount + hostPath. Basic-auth (`--basic-auth-file`) removed in 1.19 | [07-02](07-security/02-authentication.md) |
+| No credential vs bad credential | None = `system:anonymous` → 403 from authorization; wrong or expired = 401 | [07-02](07-security/02-authentication.md) |
 | Authorization modes | `--authorization-mode`: Node, RBAC, ABAC, Webhook, AlwaysAllow/AlwaysDeny. kubeadm: `Node,RBAC`. First mode to allow or deny decides | [07-01](07-security/01-kubernetes-security-primitives.md) |
 | NetworkPolicy default | All Pods can reach all Pods; policies need a CNI that enforces them (Calico, Cilium; not Flannel) | [07-01](07-security/01-kubernetes-security-primitives.md) |
 
