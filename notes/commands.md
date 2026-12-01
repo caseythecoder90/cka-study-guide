@@ -748,6 +748,19 @@ sudo apt-get install -y kubelet='1.37.3-*' kubectl='1.37.3-*'
 sudo systemctl daemon-reload && sudo systemctl restart kubelet
 ```
 
+### Backup and restore (chapter 06-04)
+
+Per-topic detail: [`commands/etcd.md`](commands/etcd.md#backup-and-restore-kubeadm).
+
+```bash
+etcdctl --endpoints=https://127.0.0.1:2379 --cacert=/etc/kubernetes/pki/etcd/ca.crt \
+  --cert=/etc/kubernetes/pki/etcd/server.crt --key=/etc/kubernetes/pki/etcd/server.key \
+  snapshot save /opt/backup/etcd-snapshot.db
+etcdutl snapshot status /opt/backup/etcd-snapshot.db -w table
+etcdutl snapshot restore /opt/backup/etcd-snapshot.db --data-dir /var/lib/etcd-from-backup
+vi /etc/kubernetes/manifests/etcd.yaml   # etcd-data hostPath -> /var/lib/etcd-from-backup
+```
+
 ## 7. Security
 
 ## 8. Storage

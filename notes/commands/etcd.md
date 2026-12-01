@@ -104,3 +104,30 @@ systemctl daemon-reload && systemctl restart etcd          # after editing the u
 | Work on a data directory or snapshot file offline (**snapshot restore**, snapshot status, defrag) | `etcdutl` — `etcdctl snapshot restore` was removed in etcd v3.6 |
 
 Against a Kubernetes cluster's etcd, every `etcdctl` command also needs `--endpoints`, `--cacert`, `--cert` and `--key`; see [`../exam-facts.md`](../exam-facts.md#etcd-backup-and-restore).
+
+## Backup and restore (kubeadm)
+
+Chapter: [06-04 Backup and restore methods](../06-cluster-maintenance/04-backup-and-restore-methods.md).
+
+```bash
+grep -E 'listen-client-urls|cert-file|key-file|trusted-ca-file|data-dir' /etc/kubernetes/manifests/etcd.yaml
+
+etcdctl --endpoints=https://127.0.0.1:2379 \
+  --cacert=/etc/kubernetes/pki/etcd/ca.crt \
+  --cert=/etc/kubernetes/pki/etcd/server.crt \
+  --key=/etc/kubernetes/pki/etcd/server.key \
+  snapshot save /opt/backup/etcd-snapshot.db
+etcdutl snapshot status /opt/backup/etcd-snapshot.db -w table
+
+etcdutl snapshot restore /opt/backup/etcd-snapshot.db --data-dir /var/lib/etcd-from-backup
+vi /etc/kubernetes/manifests/etcd.yaml            # volume etcd-data: hostPath.path: /var/lib/etcd-from-backup
+watch crictl ps                                   # etcd and kube-apiserver come back
+k get pods -A
+```
+
+## Resource configuration through the API server
+
+```bash
+k get all -A -o yaml > all.yaml                   # workloads and Services only
+for r in $(k api-resources --verbs=list --namespaced -o name); do k get "$r" -A -o yaml > "backup-$r.yaml"; done
+```
