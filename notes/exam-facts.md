@@ -223,6 +223,16 @@
 | Change kube-proxy settings | Edit ConfigMap `kube-proxy`, then `kubectl -n kube-system rollout restart daemonset kube-proxy` | [02-09](02-core-concepts/09-kube-proxy.md) |
 | kube-proxy from scratch | systemd service `kube-proxy --config=<KubeProxyConfiguration file>` | [02-09](02-core-concepts/09-kube-proxy.md) |
 
+## Security
+
+| Fact | Value | Chapter |
+|---|---|---|
+| Request checks | Authentication (401) → authorization (403) → admission | [07-01](07-security/01-kubernetes-security-primitives.md) |
+| Users | No User objects: a name from a credential (client cert CN = user, O = groups). Machines use ServiceAccounts | [07-01](07-security/01-kubernetes-security-primitives.md) |
+| Authentication methods | X.509 client certs (`--client-ca-file`), ServiceAccount tokens, OIDC, webhook, static token file (`--token-auth-file`, not production). Basic-auth password file removed in 1.19. LDAP only through OIDC or webhook | [07-01](07-security/01-kubernetes-security-primitives.md) |
+| Authorization modes | `--authorization-mode`: Node, RBAC, ABAC, Webhook, AlwaysAllow/AlwaysDeny. kubeadm: `Node,RBAC`. First mode to allow or deny decides | [07-01](07-security/01-kubernetes-security-primitives.md) |
+| NetworkPolicy default | All Pods can reach all Pods; policies need a CNI that enforces them (Calico, Cilium; not Flannel) | [07-01](07-security/01-kubernetes-security-primitives.md) |
+
 ## Cluster defaults (kubeadm)
 
 | Fact | Value |

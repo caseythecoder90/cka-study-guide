@@ -763,6 +763,15 @@ vi /etc/kubernetes/manifests/etcd.yaml   # etcd-data hostPath -> /var/lib/etcd-f
 
 ## 7. Security
 
+Per-topic detail: [`commands/security.md`](commands/security.md).
+
+```bash
+grep authorization-mode /etc/kubernetes/manifests/kube-apiserver.yaml   # Node,RBAC on kubeadm
+k auth whoami
+k auth can-i <verb> <resource> [--as <user>]
+k auth can-i --list
+```
+
 ## 8. Storage
 
 ## 9. Networking
