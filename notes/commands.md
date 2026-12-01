@@ -772,6 +772,11 @@ k auth can-i <verb> <resource> [--as <user>]
 k auth can-i --list
 ```
 
+```bash
+curl -k https://<cp-ip>:6443/api/v1/pods -H "Authorization: Bearer <token>"   # static token file user
+k config set-credentials user10 --token=<token> && k get pods --user=user10
+```
+
 ## 8. Storage
 
 ## 9. Networking
