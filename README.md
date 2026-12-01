@@ -37,8 +37,8 @@ cka-study-guide/
 | [03 · Scheduling](notes/03-scheduling/) | Manual scheduling, labels and selectors, taints and tolerations, node affinity, resource limits, DaemonSets, static Pods, PriorityClasses, multiple schedulers, scheduler profiles | Done |
 | [04 · Logging & Monitoring](notes/04-logging-and-monitoring/) | metrics-server, `kubectl top`, application logs | Done |
 | [05 · Application Lifecycle Management](notes/05-application-lifecycle-management/) | Rolling updates and rollbacks, commands and args, env, ConfigMaps, Secrets, encryption at rest, multi-container and init containers, autoscaling | Done |
-| [06 · Cluster Maintenance](notes/06-cluster-maintenance/) | OS upgrades, drain and cordon, version skew, kubeadm cluster upgrade, etcd backup and restore | In progress |
-| 07 · Security | TLS and PKI, certificate creation and inspection, Certificates API, kubeconfig, API groups, RBAC, ServiceAccounts, image security, security contexts, NetworkPolicies, CRDs | Not started |
+| [06 · Cluster Maintenance](notes/06-cluster-maintenance/) | OS upgrades, drain and cordon, version skew, kubeadm cluster upgrade, etcd backup and restore | Done |
+| [07 · Security](notes/07-security/) | TLS and PKI, certificate creation and inspection, Certificates API, kubeconfig, API groups, RBAC, ServiceAccounts, image security, security contexts, NetworkPolicies, CRDs | In progress |
 | 08 · Storage | Volumes, PersistentVolumes and claims, StorageClasses, CSI | Not started |
 | 09 · Networking | Linux networking, network namespaces, CNI, Pod and Service networking, CoreDNS, Ingress, Gateway API | Not started |
 | 10 · Design and Install a Cluster | Cluster design choices, HA control plane, etcd topologies | Not started |
