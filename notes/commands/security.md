@@ -1,6 +1,6 @@
 # Security commands
 
-Chapters: [07-01 Kubernetes security primitives](../07-security/01-kubernetes-security-primitives.md), [07-02 Authentication](../07-security/02-authentication.md).
+Chapters: [07-01 Kubernetes security primitives](../07-security/01-kubernetes-security-primitives.md), [07-02 Authentication](../07-security/02-authentication.md), [07-03 TLS basics](../07-security/03-tls-basics.md).
 
 ## What the API server uses
 
@@ -35,4 +35,33 @@ k get pods --user=user10
 k create serviceaccount builder                # ServiceAccounts are objects
 k get serviceaccounts -A
 # users are not: there is no "k create user" or "k get users"
+```
+
+## openssl: keys, CSRs, certificates
+
+```bash
+openssl genrsa -out my-bank.key 2048                    # private key
+openssl rsa -in my-bank.key -pubout -out my-bank.pub    # public key from it
+openssl req -new -key my-bank.key -out my-bank.csr -subj "/CN=my-bank.com" \
+  -addext "subjectAltName=DNS:my-bank.com,DNS:www.my-bank.com"
+openssl req -in my-bank.csr -noout -text
+
+openssl genrsa -out ca.key 2048
+openssl req -x509 -new -key ca.key -subj "/CN=MY-CA" -days 3650 -out ca.crt          # self-signed CA
+openssl x509 -req -in my-bank.csr -CA ca.crt -CAkey ca.key -CAcreateserial -days 365 \
+  -copy_extensions copy -out my-bank.crt                                             # sign the CSR
+
+openssl x509 -in my-bank.crt -noout -text               # all fields
+openssl x509 -in my-bank.crt -noout -subject -issuer -enddate -ext subjectAltName
+openssl verify -CAfile ca.crt my-bank.crt
+openssl s_client -connect my-bank.com:443 -showcerts    # what a live server presents
+head -1 file.pem                                        # BEGIN CERTIFICATE / PRIVATE KEY / PUBLIC KEY / CERTIFICATE REQUEST
+```
+
+## SSH keys
+
+```bash
+ssh-keygen -t ed25519
+ssh-copy-id user1@server1                               # adds the .pub to ~/.ssh/authorized_keys
+ssh -i ~/.ssh/id_ed25519 user1@server1
 ```

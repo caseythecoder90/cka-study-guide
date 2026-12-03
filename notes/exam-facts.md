@@ -232,6 +232,11 @@
 | Authentication methods | X.509 client certs (`--client-ca-file`), ServiceAccount tokens, OIDC, webhook, static token file (`--token-auth-file`, not production). Basic-auth password file removed in 1.19. LDAP only through OIDC or webhook | [07-01](07-security/01-kubernetes-security-primitives.md) |
 | Static token file | `--token-auth-file`, CSV `token,user,uid[,"g1,g2"]`. Tokens never expire; changes need an API server restart. On kubeadm add a volumeMount + hostPath. Basic-auth (`--basic-auth-file`) removed in 1.19 | [07-02](07-security/02-authentication.md) |
 | No credential vs bad credential | None = `system:anonymous` → 403 from authorization; wrong or expired = 401 | [07-02](07-security/02-authentication.md) |
+| Symmetric vs asymmetric | Symmetric: one key, fast, encrypts the data. Asymmetric: key pair; public key encrypts for the owner, private key **signs**. TLS 1.3 agrees the session key by Diffie-Hellman; the server's private key signs the handshake | [07-03](07-security/03-tls-basics.md) |
+| Certificate fields | Subject (CN, O), **SAN** (names browsers check; CN ignored), Issuer, Validity, public key, issuer's signature. `openssl x509 -in f.crt -text -noout` | [07-03](07-security/03-tls-basics.md) |
+| Trust chain | Root CA (in the trust store) → intermediate → leaf. Self-signed = issuer is itself. Public CAs check domain control (HTTP token, DNS TXT, email) | [07-03](07-security/03-tls-basics.md) |
+| File names | `key` in the name = private key; `.crt`/`.pem` = certificate; `.pem` is only the encoding: read the `-----BEGIN ...` line | [07-03](07-security/03-tls-basics.md) |
+| mTLS in Kubernetes | Components and users authenticate with **client certificates**; CN = user, O = group | [07-03](07-security/03-tls-basics.md) |
 | Authorization modes | `--authorization-mode`: Node, RBAC, ABAC, Webhook, AlwaysAllow/AlwaysDeny. kubeadm: `Node,RBAC`. First mode to allow or deny decides | [07-01](07-security/01-kubernetes-security-primitives.md) |
 | NetworkPolicy default | All Pods can reach all Pods; policies need a CNI that enforces them (Calico, Cilium; not Flannel) | [07-01](07-security/01-kubernetes-security-primitives.md) |
 

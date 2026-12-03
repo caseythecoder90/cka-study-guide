@@ -777,6 +777,14 @@ curl -k https://<cp-ip>:6443/api/v1/pods -H "Authorization: Bearer <token>"   # 
 k config set-credentials user10 --token=<token> && k get pods --user=user10
 ```
 
+```bash
+openssl genrsa -out x.key 2048
+openssl req -new -key x.key -subj "/CN=name" -out x.csr
+openssl x509 -req -in x.csr -CA ca.crt -CAkey ca.key -CAcreateserial -days 365 -out x.crt
+openssl x509 -in x.crt -noout -text                     # Subject, Issuer, Validity, SANs
+openssl verify -CAfile ca.crt x.crt
+```
+
 ## 8. Storage
 
 ## 9. Networking
