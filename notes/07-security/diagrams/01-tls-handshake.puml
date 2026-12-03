@@ -1,0 +1,30 @@
+@startuml
+!include ../../../tools/diagrams/cka-theme.puml
+skinparam sequenceMessageAlign left
+skinparam ParticipantBackgroundColor #EFF6FF
+skinparam ParticipantBorderColor #326CE5
+skinparam SequenceLifeLineBorderColor #94A3B8
+skinparam SequenceGroupBorderColor #94A3B8
+skinparam NoteBackgroundColor #F8FAFC
+skinparam NoteBorderColor #94A3B8
+
+participant "Browser\n<size:11>trusts the root CAs in its store</size>" as B
+participant "my-bank.com\n<size:11>holds its private key + certificate</size>" as S
+
+B -> S : 1. Hello: ciphers I support + my half of the key exchange
+S -> B : 2. Hello: my half of the key exchange\n+ my certificate (and the intermediate CA's)\n+ a signature over this handshake, made with my private key
+note over B
+3. Check the certificate:
+   a. signed by a CA that chains to a trusted root?
+   b. my-bank.com listed in its Subject Alternative Names?
+   c. not expired?
+4. Check the signature with the certificate's public key:
+   only the real owner of the private key could make it
+end note
+note over B, S
+5. Both sides compute the same session key from the two halves
+   (Diffie-Hellman). The key itself never crosses the network.
+end note
+B -> S : 6. Encrypted with the session key: login, password, data
+S -> B : 7. Encrypted with the session key: responses
+@enduml
