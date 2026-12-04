@@ -59,7 +59,40 @@ The course uses `ssh-keygen` with the RSA default (`id_rsa`). Ed25519 is the mod
 
 This explains *why* asymmetric keys solve the sharing problem. But **TLS 1.3, which browsers use today, removed this method.** If an attacker records traffic and steals the server's private key years later, they can unlock every recorded session key.
 
-**What actually happens now (Diffie-Hellman key exchange):** each side sends a temporary public value, and each side combines the other's value with its own secret to compute **the same session key**. The key is never sent, so there's nothing to copy, and the temporary secrets are thrown away after the connection. The server's private key is still essential, but for the **signing** job: it proves the server is the real owner of its certificate.
+### Diffie-Hellman: agreeing on a key without ever sending it
+
+TLS 1.3 uses **Diffie-Hellman (DH) key exchange** instead. Its trick is different from "lock the key and send it": the key is **never sent at all**. Each side keeps one secret number, they exchange values derived from those secrets, and each side **computes** the same key on its own.
+
+**The paint analogy.** Mixing paint is easy; un-mixing it is practically impossible.
+
+1. Browser and server agree, in the open, on a common colour: yellow.
+2. Each picks a **secret** colour and never reveals it: the browser red, the server blue.
+3. Each mixes its secret into the yellow and sends the mixture: the browser sends orange (yellow + red), the server sends green (yellow + blue). The attacker sees yellow, orange and green.
+4. Each adds its **own secret** to the mixture it received: the browser adds red to green, the server adds blue to orange. Both end up with **yellow + red + blue**, the same brown.
+5. The attacker has yellow, orange and green. Mixing those gives the wrong colour (too much yellow), and separating red out of orange is the impossible un-mixing step.
+
+**The same thing with real numbers.** The "mixing" is modular exponentiation: `g^secret mod p` ("mod p" means the remainder after dividing by `p`). It's easy to compute forwards, but going backwards (finding the secret from the result) is the **discrete logarithm problem**, which nobody can solve for large numbers. With toy numbers, `p = 23` and `g = 5`:
+
+| Step | Browser | On the network (the attacker sees all of it) | Server |
+|---|---|---|---|
+| 1. Public parameters | | `p = 23`, `g = 5` | |
+| 2. Pick a secret | `a = 6` (never sent) | | `b = 15` (never sent) |
+| 3. Compute and send a public value | `A = 5^6 mod 23 = 8` | `A = 8` → · ← `B = 19` | `B = 5^15 mod 23 = 19` |
+| 4. Combine the other's value with your own secret | `19^6 mod 23 = 2` | | `8^15 mod 23 = 2` |
+
+Both get **2** because `(g^b)^a = (g^a)^b = g^(a·b)`: each side applies its own secret to the other's result, so both reach `g` raised to `a × b`. The attacker knows `p`, `g`, `A` and `B`, but to compute the key needs `a` or `b`, which means solving `5^a mod 23 = 8` for `a`. With 23 that's trivial by trial; with real sizes it's hopeless.
+
+**What real TLS uses:**
+- **Elliptic-curve Diffie-Hellman (ECDHE), usually X25519.** Same idea, different maths: multiplying a point on a curve instead of raising numbers to a power. Much smaller numbers give the same strength (32-byte values).
+- **The shared number isn't used directly.** Both sides feed it into a key derivation function to produce the actual session keys (one per direction), then switch to fast symmetric encryption (AES-GCM or ChaCha20-Poly1305).
+- **Modern browsers add a post-quantum algorithm** (ML-KEM, combined with X25519 as "X25519MLKEM768"), so recorded traffic stays safe even against future quantum computers.
+
+**Why the secrets are temporary (the "E" in ECDHE, ephemeral).** A new secret is generated for every connection and deleted afterwards. Nothing stored on the server can recreate an old session key, so stealing the server's private key later reveals no recorded traffic. This is **forward secrecy**, and it's why TLS 1.3 dropped RSA key transport.
+
+**What Diffie-Hellman doesn't do: prove who you're talking to.** On its own, DH happily agrees on a key with whoever answers, including an attacker in the middle doing a separate exchange with each side. That's where the server's certificate and private key come in: the server **signs** the handshake, including its DH value `B`, with its private key, and the browser checks the signature against the certificate. An attacker can't produce that signature for `my-bank.com` without the bank's private key. So in TLS 1.3:
+
+- **Diffie-Hellman** provides the secret session key.
+- **The certificate + signature** proves the key was agreed with the real server.
 
 ![TLS 1.3 handshake, simplified. 1: the browser says hello with its ciphers and its half of the key exchange. 2: the server replies with its half, its certificate and the intermediate CA's, and a signature over the handshake made with its private key. 3: the browser checks the certificate chains to a trusted root, lists my-bank.com in its Subject Alternative Names, and isn't expired. 4: it checks the signature with the certificate's public key. 5: both sides compute the same session key from the two halves; the key never crosses the network. 6 and 7: login and responses travel encrypted with the session key](./diagrams/01-tls-handshake.svg)
 
