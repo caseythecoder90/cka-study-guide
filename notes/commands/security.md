@@ -1,6 +1,6 @@
 # Security commands
 
-Chapters: [07-01 Kubernetes security primitives](../07-security/01-kubernetes-security-primitives.md), [07-02 Authentication](../07-security/02-authentication.md), [07-03 TLS basics](../07-security/03-tls-basics.md).
+Chapters: [07-01 Kubernetes security primitives](../07-security/01-kubernetes-security-primitives.md), [07-02 Authentication](../07-security/02-authentication.md), [07-03 TLS basics](../07-security/03-tls-basics.md), [07-04 TLS in Kubernetes](../07-security/04-tls-in-kubernetes.md).
 
 ## What the API server uses
 
@@ -64,4 +64,16 @@ head -1 file.pem                                        # BEGIN CERTIFICATE / PR
 ssh-keygen -t ed25519
 ssh-copy-id user1@server1                               # adds the .pub to ~/.ssh/authorized_keys
 ssh -i ~/.ssh/id_ed25519 user1@server1
+```
+
+## The cluster's certificates (kubeadm)
+
+```bash
+ls /etc/kubernetes/pki/ /etc/kubernetes/pki/etcd/
+grep -E 'cert|key|ca' /etc/kubernetes/manifests/kube-apiserver.yaml   # which file for which connection
+grep -E 'cert|key|ca' /etc/kubernetes/manifests/etcd.yaml
+kubeadm certs check-expiration                                         # every certificate, CA, expiry
+grep client-certificate-data /etc/kubernetes/admin.conf | awk '{print $2}' | base64 -d \
+  | openssl x509 -noout -subject                                       # CN/O of a kubeconfig's embedded cert
+ls -l /var/lib/kubelet/pki/                                            # kubelet serving + rotating client certs
 ```
