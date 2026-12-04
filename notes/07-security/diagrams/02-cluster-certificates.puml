@@ -1,0 +1,29 @@
+@startuml
+!include ../../../tools/diagrams/cka-theme.puml
+left to right direction
+
+rectangle "Clients of the API server\n<size:11>client certificates signed by the cluster CA</size>" <<group>> {
+  rectangle "kubectl (admin)\n<size:11>admin.conf: CN=kubernetes-admin</size>" as adm <<plain>>
+  rectangle "kube-scheduler\n<size:11>scheduler.conf</size>" as sch <<plain>>
+  rectangle "kube-controller-manager\n<size:11>controller-manager.conf</size>" as kcm <<plain>>
+  rectangle "kubelet as a client\n<size:11>kubelet.conf → kubelet-client-current.pem</size>" as kc <<plain>>
+  adm -[hidden]right-> sch
+  sch -[hidden]right-> kcm
+  kcm -[hidden]right-> kc
+}
+
+rectangle "kube-apiserver\n<size:11>serves: apiserver.crt</size>\n<size:11>client of etcd: apiserver-etcd-client.crt</size>\n<size:11>client of kubelets: apiserver-kubelet-client.crt</size>" as api <<accent>>
+
+rectangle "Servers the API server calls" <<group>> {
+  rectangle "etcd\n<size:11>serves: etcd/server.crt</size>\n<size:11>members: etcd/peer.crt</size>\n<size:11>signed by the etcd CA</size>" as etcd <<plain>>
+  rectangle "kubelet as a server (:10250)\n<size:11>logs, exec, port-forward</size>\n<size:11>serves: /var/lib/kubelet/pki/kubelet.crt</size>" as ks <<plain>>
+  etcd -[hidden]right-> ks
+}
+
+adm --> api
+sch --> api
+kcm --> api
+kc --> api
+api --> etcd
+api --> ks
+@enduml

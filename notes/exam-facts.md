@@ -237,6 +237,12 @@
 | Trust chain | Root CA (in the trust store) → intermediate → leaf. Self-signed = issuer is itself. Public CAs check domain control (HTTP token, DNS TXT, email) | [07-03](07-security/03-tls-basics.md) |
 | File names | `key` in the name = private key; `.crt`/`.pem` = certificate; `.pem` is only the encoding: read the `-----BEGIN ...` line | [07-03](07-security/03-tls-basics.md) |
 | mTLS in Kubernetes | Components and users authenticate with **client certificates**; CN = user, O = group | [07-03](07-security/03-tls-basics.md) |
+| kubeadm CAs | Cluster CA `pki/ca.crt/.key` · etcd CA `pki/etcd/ca.crt/.key` · front proxy CA `pki/front-proxy-ca.crt/.key`. CAs 10 years, leaf certs 1 year | [07-04](07-security/04-tls-in-kubernetes.md) |
+| Serving certs | API server `pki/apiserver.crt` · etcd `pki/etcd/server.crt` (+ `peer.crt`) · kubelet `/var/lib/kubelet/pki/kubelet.crt` (self-signed by default) | [07-04](07-security/04-tls-in-kubernetes.md) |
+| API server as a client | to etcd `pki/apiserver-etcd-client.crt` (etcd CA) · to kubelets `pki/apiserver-kubelet-client.crt` | [07-04](07-security/04-tls-in-kubernetes.md) |
+| Component client certs | Embedded in `/etc/kubernetes/{admin,super-admin,scheduler,controller-manager}.conf`; kubelet: `kubelet.conf` → `/var/lib/kubelet/pki/kubelet-client-current.pem` (rotates). kube-proxy: ServiceAccount token, no cert | [07-04](07-security/04-tls-in-kubernetes.md) |
+| Identities | admin.conf `CN=kubernetes-admin, O=kubeadm:cluster-admins` · super-admin.conf `O=system:masters` (bypasses RBAC) · kubelet `system:node:<name>`/`system:nodes` · `system:kube-scheduler`, `system:kube-controller-manager` | [07-04](07-security/04-tls-in-kubernetes.md) |
+| API server cert flags | `--tls-cert-file`, `--tls-private-key-file`, `--client-ca-file`, `--etcd-cafile/certfile/keyfile`, `--kubelet-client-certificate/key`. ServiceAccount tokens: `sa.key` signs, `sa.pub` verifies | [07-04](07-security/04-tls-in-kubernetes.md) |
 | Authorization modes | `--authorization-mode`: Node, RBAC, ABAC, Webhook, AlwaysAllow/AlwaysDeny. kubeadm: `Node,RBAC`. First mode to allow or deny decides | [07-01](07-security/01-kubernetes-security-primitives.md) |
 | NetworkPolicy default | All Pods can reach all Pods; policies need a CNI that enforces them (Calico, Cilium; not Flannel) | [07-01](07-security/01-kubernetes-security-primitives.md) |
 

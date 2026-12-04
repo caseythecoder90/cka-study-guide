@@ -785,6 +785,12 @@ openssl x509 -in x.crt -noout -text                     # Subject, Issuer, Valid
 openssl verify -CAfile ca.crt x.crt
 ```
 
+```bash
+ls /etc/kubernetes/pki/ /etc/kubernetes/pki/etcd/
+kubeadm certs check-expiration
+grep client-certificate-data /etc/kubernetes/admin.conf | awk '{print $2}' | base64 -d | openssl x509 -noout -subject
+```
+
 ## 8. Storage
 
 ## 9. Networking
