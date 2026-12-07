@@ -1,6 +1,6 @@
 # Security commands
 
-Chapters: [07-01 Kubernetes security primitives](../07-security/01-kubernetes-security-primitives.md), [07-02 Authentication](../07-security/02-authentication.md), [07-03 TLS basics](../07-security/03-tls-basics.md), [07-04 TLS in Kubernetes](../07-security/04-tls-in-kubernetes.md), [07-05 Generating certificates](../07-security/05-generating-certificates.md), [07-06 Viewing certificate details](../07-security/06-viewing-certificate-details.md).
+Chapters: [07-01 Kubernetes security primitives](../07-security/01-kubernetes-security-primitives.md), [07-02 Authentication](../07-security/02-authentication.md), [07-03 TLS basics](../07-security/03-tls-basics.md), [07-04 TLS in Kubernetes](../07-security/04-tls-in-kubernetes.md), [07-05 Generating certificates](../07-security/05-generating-certificates.md), [07-06 Viewing certificate details](../07-security/06-viewing-certificate-details.md), [07-07 Certificates API](../07-security/07-certificates-api.md).
 
 ## What the API server uses
 
@@ -121,4 +121,34 @@ crictl ps -a | grep -E 'kube-apiserver|etcd'     # API server down: the etcd/kub
 crictl logs <container-id>
 ls /var/log/pods/
 journalctl -u etcd.service -l                    # components run as systemd services
+```
+
+## Certificates API: create a user
+
+Manifest: [`examples/certificates/csr-jane.yaml`](../../examples/certificates/csr-jane.yaml).
+
+```bash
+openssl genrsa -out jane.key 2048
+openssl req -new -key jane.key -subj "/CN=jane/O=dev-team" -out jane.csr
+cat <<EOF | k apply -f -
+apiVersion: certificates.k8s.io/v1
+kind: CertificateSigningRequest
+metadata:
+  name: jane
+spec:
+  request: $(base64 -w0 jane.csr)
+  signerName: kubernetes.io/kube-apiserver-client
+  expirationSeconds: 86400
+  usages:
+  - client auth
+EOF
+k get csr                                                            # Pending
+k get csr jane -o jsonpath='{.spec.request}' | base64 -d | openssl req -noout -subject   # check before approving
+k certificate approve jane                                           # or: k certificate deny jane
+k get csr jane -o jsonpath='{.status.certificate}' | base64 -d > jane.crt
+k create rolebinding jane-developer --role=developer --user=jane -n dev
+k config set-credentials jane --client-key=jane.key --client-certificate=jane.crt --embed-certs=true
+k config set-context jane --cluster=kubernetes --user=jane
+k --context jane auth whoami
+grep cluster-signing /etc/kubernetes/manifests/kube-controller-manager.yaml   # the CA it signs with
 ```
