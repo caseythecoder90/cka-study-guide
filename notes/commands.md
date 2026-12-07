@@ -797,6 +797,13 @@ openssl req -new -key u.key -subj "/CN=jane/O=dev-team" -out u.csr              
 curl https://<api>:6443/api/v1/pods --key admin.key --cert admin.crt --cacert ca.crt
 ```
 
+```bash
+openssl x509 -in <crt> -noout -subject -issuer -enddate -ext subjectAltName
+for c in $(find /etc/kubernetes/pki -name '*.crt'); do echo "== $c"; openssl x509 -in "$c" -noout -subject -issuer -enddate; done
+crictl ps -a | grep -E 'kube-apiserver|etcd' && crictl logs <id>   # when kubectl doesn't answer
+journalctl -u etcd.service -l                                       # hard-way clusters
+```
+
 ## 8. Storage
 
 ## 9. Networking

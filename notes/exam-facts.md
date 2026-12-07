@@ -247,6 +247,9 @@
 | Who signs | Requester keeps the key and sends only the CSR; the holder of `ca.key` signs. In-cluster CA = kube-controller-manager (`--cluster-signing-cert-file`/`--cluster-signing-key-file`) via the Certificates API | [07-05](07-security/05-generating-certificates.md) |
 | openssl gotchas | CA: `req -x509 ... -days 3650` (adds CA:TRUE); `x509 -req -signkey` makes no CA:TRUE and lasts 30 days. SANs need a config file (`-config` for the CSR, `-extfile -extensions` when signing). Server cert: `extendedKeyUsage = serverAuth` | [07-05](07-security/05-generating-certificates.md) |
 | etcd certs per member | Server cert (2379, clients) + peer cert (2380, other members), each with that member's hostname/IP | [07-05](07-security/05-generating-certificates.md) |
+| Certificate check order | Subject (CN/O) → SANs → Issuer → Not After → Extended Key Usage. Issuer `kubernetes` = cluster CA, `etcd-ca` = etcd CA | [07-06](07-security/06-viewing-certificate-details.md) |
+| TLS errors | `expired` → Not After · `unknown authority`/`bad certificate` → wrong CA flag or signer · `valid for X, not Y` → SANs · `no such file` → path or missing volumeMount | [07-06](07-security/06-viewing-certificate-details.md) |
+| Logs when the API server is down | `crictl ps -a` + `crictl logs <id>` (the component container, not the pause one) · `/var/log/pods/` · systemd components: `journalctl -u <unit>` | [07-06](07-security/06-viewing-certificate-details.md) |
 | Authorization modes | `--authorization-mode`: Node, RBAC, ABAC, Webhook, AlwaysAllow/AlwaysDeny. kubeadm: `Node,RBAC`. First mode to allow or deny decides | [07-01](07-security/01-kubernetes-security-primitives.md) |
 | NetworkPolicy default | All Pods can reach all Pods; policies need a CNI that enforces them (Calico, Cilium; not Flannel) | [07-01](07-security/01-kubernetes-security-primitives.md) |
 
