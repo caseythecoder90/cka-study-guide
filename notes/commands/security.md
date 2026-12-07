@@ -1,6 +1,6 @@
 # Security commands
 
-Chapters: [07-01 Kubernetes security primitives](../07-security/01-kubernetes-security-primitives.md), [07-02 Authentication](../07-security/02-authentication.md), [07-03 TLS basics](../07-security/03-tls-basics.md), [07-04 TLS in Kubernetes](../07-security/04-tls-in-kubernetes.md), [07-05 Generating certificates](../07-security/05-generating-certificates.md).
+Chapters: [07-01 Kubernetes security primitives](../07-security/01-kubernetes-security-primitives.md), [07-02 Authentication](../07-security/02-authentication.md), [07-03 TLS basics](../07-security/03-tls-basics.md), [07-04 TLS in Kubernetes](../07-security/04-tls-in-kubernetes.md), [07-05 Generating certificates](../07-security/05-generating-certificates.md), [07-06 Viewing certificate details](../07-security/06-viewing-certificate-details.md).
 
 ## What the API server uses
 
@@ -98,4 +98,27 @@ openssl x509 -req -in apiserver.csr -CA ca.crt -CAkey ca.key -CAcreateserial -da
   -extfile apiserver-openssl.cnf -extensions v3_req -out apiserver.crt
 
 curl https://<api>:6443/api/v1/pods --key admin.key --cert admin.crt --cacert ca.crt
+```
+
+## Certificate health check
+
+```bash
+k -n kube-system get pods                        # static Pods = kubeadm; else systemctl list-units 'kube*'
+grep -E 'cert|key|ca' /etc/kubernetes/manifests/kube-apiserver.yaml
+openssl x509 -in /etc/kubernetes/pki/apiserver.crt -text -noout
+openssl x509 -in <crt> -noout -subject -issuer -enddate -ext subjectAltName
+openssl x509 -in <crt> -noout -checkend 0        # still valid?
+openssl verify -CAfile /etc/kubernetes/pki/ca.crt <crt>
+for c in $(find /etc/kubernetes/pki -name '*.crt'); do echo "== $c"; openssl x509 -in "$c" -noout -subject -issuer -enddate; done
+kubeadm certs check-expiration
+```
+
+## Logs when a component rejects a certificate
+
+```bash
+k -n kube-system logs etcd-controlplane          # API server up
+crictl ps -a | grep -E 'kube-apiserver|etcd'     # API server down: the etcd/kube-apiserver container, not the pause one
+crictl logs <container-id>
+ls /var/log/pods/
+journalctl -u etcd.service -l                    # components run as systemd services
 ```
