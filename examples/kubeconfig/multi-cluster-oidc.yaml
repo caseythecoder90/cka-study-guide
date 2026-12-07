@@ -1,0 +1,64 @@
+# A typical enterprise kubeconfig: several clusters, OIDC tokens instead of certificates,
+# and two contexts per cluster that differ only by namespace.
+# Every name, URL and value here is made up. Real files hold live tokens: never commit one.
+apiVersion: v1
+kind: Config
+
+clusters:
+- name: api.dev-east-01.k8s.example.com
+  cluster:
+    server: https://api.dev-east-01.k8s.example.com:6443
+    # no certificate-authority(-data): the API server's certificate is signed by a CA
+    # already trusted by the operating system, so kubectl uses the system trust store
+- name: api.test-west-01.k8s.example.com
+  cluster:
+    server: https://api.test-west-01.k8s.example.com:6443
+
+users:
+# one user entry per cluster: same person, separate token for each cluster
+- name: api.dev-east-01.k8s.example.com/jdoe@corp.example.com
+  user:
+    auth-provider:              # legacy in-tree OIDC plugin; newer setups use exec (below)
+      name: oidc
+      config:
+        idp-issuer-url: https://sso.example.com/adfs
+        client-id: k8s-dev-east-01
+        client-secret: ""
+        id-token: "<JWT, the bearer token sent to the API server, valid for minutes>"
+        refresh-token: "<used by kubectl to get a new id-token when it expires>"
+- name: api.test-west-01.k8s.example.com/jdoe@corp.example.com
+  user:
+    exec:                       # current approach: kubectl runs a helper that returns a token
+      apiVersion: client.authentication.k8s.io/v1
+      command: kubectl
+      args:
+      - oidc-login
+      - get-token
+      - --oidc-issuer-url=https://sso.example.com/adfs
+      - --oidc-client-id=k8s-test-west-01
+      interactiveMode: IfAvailable
+
+contexts:
+# long generated names (cluster/user), as written by a login tool
+- name: api.dev-east-01.k8s.example.com/jdoe@corp.example.com
+  context:
+    cluster: api.dev-east-01.k8s.example.com
+    user: api.dev-east-01.k8s.example.com/jdoe@corp.example.com
+# short hand-made names, one per namespace the team works in
+- name: dev-east-01-orders
+  context:
+    cluster: api.dev-east-01.k8s.example.com
+    user: api.dev-east-01.k8s.example.com/jdoe@corp.example.com
+    namespace: orders-dev
+- name: dev-east-01-orders-ops
+  context:
+    cluster: api.dev-east-01.k8s.example.com
+    user: api.dev-east-01.k8s.example.com/jdoe@corp.example.com
+    namespace: orders-ops-dev
+- name: test-west-01-orders
+  context:
+    cluster: api.test-west-01.k8s.example.com
+    user: api.test-west-01.k8s.example.com/jdoe@corp.example.com
+    namespace: orders-test
+
+current-context: dev-east-01-orders

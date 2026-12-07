@@ -252,6 +252,9 @@
 | Logs when the API server is down | `crictl ps -a` + `crictl logs <id>` (the component container, not the pause one) · `/var/log/pods/` · systemd components: `journalctl -u <unit>` | [07-06](07-security/06-viewing-certificate-details.md) |
 | CertificateSigningRequest | `certificates.k8s.io/v1`; `request: $(base64 -w0 x.csr)` (one line), `signerName: kubernetes.io/kube-apiserver-client`, `usages: [client auth]`, `expirationSeconds` ≥ 600. `k certificate approve/deny`; cert in `.status.certificate` (base64). Approved/denied objects deleted after 1 h, pending after 24 h | [07-07](07-security/07-certificates-api.md) |
 | Who signs CSRs | kube-controller-manager: `csrsigning` signs approved CSRs with `--cluster-signing-cert-file`/`--cluster-signing-key-file` (`pki/ca.crt`/`ca.key`); `csrapproving` auto-approves only kubelet bootstrap CSRs, never users | [07-07](07-security/07-certificates-api.md) |
+| Kubeconfig lookup | `--kubeconfig` > `KUBECONFIG` (colon-separated, merged) > `~/.kube/config`. kubeadm admin: `/etc/kubernetes/admin.conf` | [07-08](07-security/08-kubeconfig.md) |
+| Kubeconfig layout | `clusters` (server, CA) · `users` (cert+key, token, exec) · `contexts` (cluster + user + optional `namespace`) · top-level `current-context`. `-data` fields = base64 inline; file paths should be absolute | [07-08](07-security/08-kubeconfig.md) |
+| Context commands | `use-context` (persistent) vs `--context` (one command); `set-context --current --namespace=x`; `--embed-certs=true` inlines files | [07-08](07-security/08-kubeconfig.md) |
 | Authorization modes | `--authorization-mode`: Node, RBAC, ABAC, Webhook, AlwaysAllow/AlwaysDeny. kubeadm: `Node,RBAC`. First mode to allow or deny decides | [07-01](07-security/01-kubernetes-security-primitives.md) |
 | NetworkPolicy default | All Pods can reach all Pods; policies need a CNI that enforces them (Calico, Cilium; not Flannel) | [07-01](07-security/01-kubernetes-security-primitives.md) |
 
