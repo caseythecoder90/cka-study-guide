@@ -811,6 +811,18 @@ k get csr jane -o jsonpath='{.status.certificate}' | base64 -d > jane.crt
 k get csr jane -o jsonpath='{.spec.request}' | base64 -d | openssl req -noout -subject
 ```
 
+Per-topic detail: [`commands/kubeconfig.md`](commands/kubeconfig.md).
+
+```bash
+k config get-contexts
+k config use-context <ctx>                        # persistent
+k --context <ctx> get pods                        # one command
+k config set-context --current --namespace=<ns>
+k config set-credentials <user> --client-certificate=<crt> --client-key=<key> --embed-certs=true
+k config set-context <ctx> --cluster=<cluster> --user=<user> --namespace=<ns>
+k config view --minify
+```
+
 ## 8. Storage
 
 ## 9. Networking
