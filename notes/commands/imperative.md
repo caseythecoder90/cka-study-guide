@@ -74,6 +74,22 @@ k auth can-i list pods --as=jane -n dev              # verify
 k auth can-i list pods --as=system:serviceaccount:dev:build-bot -n dev
 ```
 
+CertificateSigningRequest has no generator: heredoc it ([07-07](../07-security/07-certificates-api.md)).
+
+```bash
+cat <<EOF | k apply -f -
+apiVersion: certificates.k8s.io/v1
+kind: CertificateSigningRequest
+metadata: {name: jane}
+spec:
+  request: $(base64 -w0 jane.csr)
+  signerName: kubernetes.io/kube-apiserver-client
+  usages: [client auth]
+EOF
+k certificate approve jane
+k get csr jane -o jsonpath='{.status.certificate}' | base64 -d > jane.crt
+```
+
 ## Cluster-level policy
 
 ```bash

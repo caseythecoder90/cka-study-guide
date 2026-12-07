@@ -1,0 +1,15 @@
+# CertificateSigningRequest for a new user "jane".
+# Generate jane.key and jane.csr first:
+#   openssl genrsa -out jane.key 2048
+#   openssl req -new -key jane.key -subj "/CN=jane/O=dev-team" -out jane.csr
+# Then fill in request with:  base64 -w0 jane.csr   (one line, no wrapping)
+apiVersion: certificates.k8s.io/v1
+kind: CertificateSigningRequest
+metadata:
+  name: jane
+spec:
+  request: <output of base64 -w0 jane.csr>
+  signerName: kubernetes.io/kube-apiserver-client
+  expirationSeconds: 86400        # 1 day; minimum 600
+  usages:
+  - client auth

@@ -804,6 +804,13 @@ crictl ps -a | grep -E 'kube-apiserver|etcd' && crictl logs <id>   # when kubect
 journalctl -u etcd.service -l                                       # hard-way clusters
 ```
 
+```bash
+k get csr
+k certificate approve jane          # / deny
+k get csr jane -o jsonpath='{.status.certificate}' | base64 -d > jane.crt
+k get csr jane -o jsonpath='{.spec.request}' | base64 -d | openssl req -noout -subject
+```
+
 ## 8. Storage
 
 ## 9. Networking
