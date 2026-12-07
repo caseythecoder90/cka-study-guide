@@ -1,0 +1,23 @@
+@startuml
+!include ../../../tools/diagrams/cka-theme.puml
+left to right direction
+
+rectangle "The requester (a new user, a component)" <<group>> {
+  rectangle "openssl genrsa\n<size:11>jane.key: never leaves this machine</size>" as r1 <<plain>>
+  rectangle "openssl req -new\n<size:11>jane.csr: public key + CN/O</size>" as r2 <<plain>>
+  r1 --> r2
+}
+
+rectangle "Whoever holds ca.key (the CA)" <<groupGood>> {
+  rectangle "by hand: an admin runs\nopenssl x509 -req -CA -CAkey\n<size:11>on a machine that has ca.key</size>" as c1 <<accent>>
+  rectangle "in a cluster: kube-controller-manager\n<size:11>signs approved CertificateSigningRequests</size>\n<size:11>--cluster-signing-key-file=pki/ca.key</size>" as c2 <<good>>
+  c1 -[hidden]right-> c2
+}
+
+rectangle "jane.crt\n<size:11>signed certificate, sent back</size>\n<size:11>used with jane.key</size>" as out <<good>>
+
+r2 --> c1 : CSR only
+r2 --> c2 : CSR only
+c1 --> out
+c2 --> out
+@enduml

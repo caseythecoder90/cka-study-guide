@@ -1,6 +1,6 @@
 # Security commands
 
-Chapters: [07-01 Kubernetes security primitives](../07-security/01-kubernetes-security-primitives.md), [07-02 Authentication](../07-security/02-authentication.md), [07-03 TLS basics](../07-security/03-tls-basics.md), [07-04 TLS in Kubernetes](../07-security/04-tls-in-kubernetes.md).
+Chapters: [07-01 Kubernetes security primitives](../07-security/01-kubernetes-security-primitives.md), [07-02 Authentication](../07-security/02-authentication.md), [07-03 TLS basics](../07-security/03-tls-basics.md), [07-04 TLS in Kubernetes](../07-security/04-tls-in-kubernetes.md), [07-05 Generating certificates](../07-security/05-generating-certificates.md).
 
 ## What the API server uses
 
@@ -76,4 +76,26 @@ kubeadm certs check-expiration                                         # every c
 grep client-certificate-data /etc/kubernetes/admin.conf | awk '{print $2}' | base64 -d \
   | openssl x509 -noout -subject                                       # CN/O of a kubeconfig's embedded cert
 ls -l /var/lib/kubelet/pki/                                            # kubelet serving + rotating client certs
+```
+
+## Generate a cluster PKI by hand
+
+Full script: [`examples/certificates/gen-certs.sh`](../../examples/certificates/gen-certs.sh).
+
+```bash
+# CA: self-signed, CA:TRUE, 10 years
+openssl genrsa -out ca.key 2048
+openssl req -x509 -new -key ca.key -subj "/CN=KUBERNETES-CA" -days 3650 -out ca.crt
+
+# client certificate: CN = user, O = group (never OU)
+openssl genrsa -out admin.key 2048
+openssl req -new -key admin.key -subj "/CN=kube-admin/O=system:masters" -out admin.csr
+openssl x509 -req -in admin.csr -CA ca.crt -CAkey ca.key -CAcreateserial -days 365 -out admin.crt
+
+# serving certificate with SANs from a config file
+openssl req -new -key apiserver.key -subj "/CN=kube-apiserver" -config apiserver-openssl.cnf -out apiserver.csr
+openssl x509 -req -in apiserver.csr -CA ca.crt -CAkey ca.key -CAcreateserial -days 365 \
+  -extfile apiserver-openssl.cnf -extensions v3_req -out apiserver.crt
+
+curl https://<api>:6443/api/v1/pods --key admin.key --cert admin.crt --cacert ca.crt
 ```
