@@ -1,0 +1,22 @@
+# Extensions for a kube-apiserver serving certificate.
+# Used twice: when creating the CSR (-config) and when signing it (-extfile -extensions).
+[req]
+distinguished_name = req_distinguished_name
+req_extensions     = v3_req
+
+[req_distinguished_name]
+
+[v3_req]
+basicConstraints = critical, CA:FALSE
+keyUsage         = critical, digitalSignature, keyEncipherment
+extendedKeyUsage = serverAuth
+subjectAltName   = @alt_names
+
+[alt_names]
+DNS.1 = kubernetes
+DNS.2 = kubernetes.default
+DNS.3 = kubernetes.default.svc
+DNS.4 = kubernetes.default.svc.cluster.local
+DNS.5 = controlplane
+IP.1  = 10.96.0.1
+IP.2  = 192.168.56.10

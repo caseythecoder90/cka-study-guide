@@ -791,6 +791,12 @@ kubeadm certs check-expiration
 grep client-certificate-data /etc/kubernetes/admin.conf | awk '{print $2}' | base64 -d | openssl x509 -noout -subject
 ```
 
+```bash
+openssl req -x509 -new -key ca.key -subj "/CN=KUBERNETES-CA" -days 3650 -out ca.crt   # CA (CA:TRUE)
+openssl req -new -key u.key -subj "/CN=jane/O=dev-team" -out u.csr                      # user CSR: O = group
+curl https://<api>:6443/api/v1/pods --key admin.key --cert admin.crt --cacert ca.crt
+```
+
 ## 8. Storage
 
 ## 9. Networking
