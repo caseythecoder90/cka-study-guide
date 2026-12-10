@@ -70,6 +70,8 @@ k create role deploy-mgr --verb=get,list,create --resource=deployments.apps,pods
 k create role blue-only --verb=get,delete --resource=pods --resource-name=blue $do      # resourceNames (not for create/list)
 k create rolebinding pod-reader-bind --role=pod-reader --user=jane --serviceaccount=dev:build-bot $do
 k create clusterrole node-reader --verb=get,list --resource=nodes $do
+k create clusterrole healthz --verb=get --non-resource-url=/healthz $do
+k create rolebinding dev-view -n dev --clusterrole=view --user=jane $do                  # ClusterRole, one namespace
 k create clusterrolebinding node-reader-bind --clusterrole=node-reader --group=ops $do
 k create token build-bot                             # short-lived token for a ServiceAccount
 k auth can-i list pods --as=jane -n dev              # verify

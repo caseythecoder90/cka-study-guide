@@ -210,3 +210,20 @@ k get pods -n dev --field-selector=metadata.name=blue --as dev-user   # list wit
 k edit role developer -n dev                        # live immediately
 k replace --force -f binding.yaml                   # new roleRef: binding must be recreated
 ```
+
+## ClusterRoles and ClusterRoleBindings
+
+Chapter: [07-12](../07-security/12-cluster-roles.md).
+
+```bash
+k api-resources --namespaced=false                     # what needs a ClusterRole
+k create clusterrole node-admin --verb=get,list,watch,create,delete --resource=nodes
+k create clusterrolebinding michelle-node-admin --clusterrole=node-admin --user=michelle
+k create clusterrole storage-admin --verb=get,list,watch,create,delete --resource=persistentvolumes,storageclasses
+k create rolebinding dev-view -n dev --clusterrole=view --group=dev-users   # ClusterRole in one namespace
+k create clusterrole healthz --verb=get --non-resource-url=/healthz
+k get clusterrolebindings -o wide | grep cluster-admin
+k get clusterroles --no-headers | wc -l
+k auth can-i list nodes --as michelle
+k auth can-i list pods -A --as michelle
+```
