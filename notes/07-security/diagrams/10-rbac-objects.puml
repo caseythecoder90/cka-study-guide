@@ -1,0 +1,23 @@
+@startuml
+!include ../../../tools/diagrams/cka-theme.puml
+left to right direction
+
+rectangle "Subjects: who\n<size:11>not objects you create, except ServiceAccounts</size>" <<group>> {
+  rectangle "User dev-user\n<size:11>certificate CN or token user</size>" as u <<plain>>
+  rectangle "Group dev-users\n<size:11>certificate O or token groups</size>" as g <<plain>>
+  rectangle "ServiceAccount dev:bot\n<size:11>namespace:name</size>" as sa <<plain>>
+  u -[hidden]right-> g
+  g -[hidden]right-> sa
+}
+
+rectangle "Namespace dev\n<size:11>a Role and its RoleBinding grant only here</size>" <<groupGood>> {
+  rectangle "RoleBinding devuser-developer-binding\n<size:11>subjects: [...] · roleRef: Role developer (immutable)</size>" as rb <<good>>
+  rectangle "Role developer: what\n<size:11>pods: get list watch create update delete</size>\n<size:11>configmaps: create</size>" as r <<accent>>
+  rb -[hidden]right-> r
+}
+
+u --> rb
+g --> rb
+sa --> rb
+rb --> r : roleRef
+@enduml

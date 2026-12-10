@@ -191,3 +191,22 @@ k auth can-i --list --as system:serviceaccount:dev:bot -n dev
 openssl x509 -in jane.crt -noout -subject         # O= are the groups
 openssl req -new -key jane.key -subj "/CN=jane/O=dev-users" -out jane.csr   # put a user in a group
 ```
+
+## RBAC: Roles and RoleBindings
+
+Chapter: [07-11](../07-security/11-rbac.md).
+
+```bash
+k create role developer -n dev --verb=get,list,watch,create,update,delete --resource=pods
+k create role developer -n dev --verb=get,list --resource=pods $do > role.yaml   # different verbs per resource: add a rule, apply
+k create rolebinding devuser-developer-binding -n dev --role=developer --user=dev-user
+k create rolebinding bot-dev -n dev --role=developer --serviceaccount=dev:bot --group=dev-users
+k get rolebindings -A -o wide                       # ROLE, USERS, GROUPS, SERVICEACCOUNTS
+k describe role developer -n dev
+k describe rolebinding devuser-developer-binding -n dev
+k auth can-i create pods -n dev --as dev-user
+k auth can-i --list -n dev --as dev-user
+k get pods -n dev --field-selector=metadata.name=blue --as dev-user   # list with resourceNames
+k edit role developer -n dev                        # live immediately
+k replace --force -f binding.yaml                   # new roleRef: binding must be recreated
+```
