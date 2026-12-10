@@ -1,0 +1,20 @@
+@startuml
+!include ../../../tools/diagrams/cka-theme.puml
+left to right direction
+
+rectangle "Authenticated request\n<size:11>user + groups, verb, resource, namespace</size>" as req <<plain>>
+rectangle "Node\n<size:11>is it a kubelet (system:node:<name>)?</size>" as node <<accent>>
+rectangle "RBAC\n<size:11>does a binding grant this?</size>" as rbac <<accent>>
+rectangle "Webhook\n<size:11>ask an external service</size>" as wh <<accent>>
+rectangle "Allowed\n<size:11>chain stops · on to admission</size>" as ok <<good>>
+rectangle "403 Forbidden\n<size:11>explicit deny, or nobody allowed it</size>" as no <<bad>>
+
+req --> node
+node --> rbac : no opinion
+rbac --> wh : no opinion
+wh --> no : no opinion\n(end of chain)
+node --> ok : allow
+rbac --> ok : allow
+wh --> ok : allow
+wh --> no : deny
+@enduml

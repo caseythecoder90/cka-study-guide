@@ -835,6 +835,15 @@ curl http://localhost:8001/api/v1/pods
 curl -k https://localhost:6443/version          # anonymous allowed; / gives 403
 ```
 
+Authorization ([07-10](07-security/10-authorization.md)):
+
+```bash
+grep authorization-mode /etc/kubernetes/manifests/kube-apiserver.yaml   # kubeadm: Node,RBAC
+k auth can-i delete nodes --as developer
+k auth can-i list pods --as jane --as-group dev-users -n dev
+openssl req -new -key jane.key -subj "/CN=jane/O=dev-users" -out jane.csr   # group = O=
+```
+
 ## 8. Storage
 
 ## 9. Networking

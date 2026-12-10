@@ -177,3 +177,17 @@ k proxy &                                       # 127.0.0.1:8001, uses kubeconfi
 curl http://localhost:8001/apis/apps/v1/deployments
 kill %1
 ```
+
+## Authorization
+
+Chapter: [07-10](../07-security/10-authorization.md).
+
+```bash
+grep authorization-mode /etc/kubernetes/manifests/kube-apiserver.yaml   # kubeadm: Node,RBAC
+ps -ef | grep kube-apiserver | grep -o 'authorization-mode=[^ ]*'
+k auth can-i delete nodes --as developer
+k auth can-i list pods --as jane --as-group dev-users -n dev
+k auth can-i --list --as system:serviceaccount:dev:bot -n dev
+openssl x509 -in jane.crt -noout -subject         # O= are the groups
+openssl req -new -key jane.key -subj "/CN=jane/O=dev-users" -out jane.csr   # put a user in a group
+```

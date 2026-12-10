@@ -1,0 +1,28 @@
+@startuml
+!include ../../../tools/diagrams/cka-theme.puml
+
+rectangle "ABAC: one policy line per subject\n<size:11>a JSON-lines file on the control-plane node</size>" <<groupBad>> {
+  rectangle "dev-user → pods, any namespace" as a1 <<plain>>
+  rectangle "dev-user-2 → pods, any namespace" as a2 <<plain>>
+  rectangle "group dev-users → pods, any namespace" as a3 <<plain>>
+  rectangle "security-1 → certificatesigningrequests" as a4 <<plain>>
+  label "Add a permission = edit every matching line,\nthen restart kube-apiserver.\nOnly readonly true/false, no per-verb control." as la
+  a1 -[hidden]down-> a2
+  a2 -[hidden]down-> a3
+  a3 -[hidden]down-> a4
+  a4 -[hidden]down-> la
+}
+
+rectangle "RBAC: define the role once, bind subjects to it\n<size:11>API objects, changed with kubectl, live immediately</size>" <<groupGood>> {
+  rectangle "Role developer\n<size:11>pods: get list create delete · configmaps: create</size>" as r1 <<accent>>
+  rectangle "RoleBinding\n<size:11>dev-user, dev-user-2, group dev-users</size>" as b1 <<good>>
+  rectangle "Role security\n<size:11>certificatesigningrequests: get list create</size>" as r2 <<accent>>
+  rectangle "RoleBinding\n<size:11>security-1</size>" as b2 <<good>>
+  label "Add a permission = edit one Role.\nAdd a person = add a subject to a binding.\nNo restart." as lr
+  r1 -[hidden]down-> b1
+  b1 -[hidden]down-> r2
+  r2 -[hidden]down-> b2
+  b2 -[hidden]down-> lr
+}
+a1 -[hidden]right-> r1
+@enduml

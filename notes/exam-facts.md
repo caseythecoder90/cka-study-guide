@@ -259,6 +259,9 @@
 | Anonymous access | `/version`, `/livez`, `/readyz`, `/healthz` via ClusterRole `system:public-info-viewer`; anything else → 403 as `system:anonymous` | [07-09](07-security/09-api-groups.md) |
 | Verbs | GET one = `get`, GET many = `list`, `?watch` = `watch`, POST = `create`, PUT = `update`, PATCH = `patch`, DELETE = `delete`/`deletecollection`. Subresources: `pods/log`, `pods/exec`, `deployments/scale` | [07-09](07-security/09-api-groups.md) |
 | kubectl proxy | `127.0.0.1:8001`, plain HTTP, forwards with your kubeconfig identity. Not kube-proxy | [07-09](07-security/09-api-groups.md) |
+| Authorization chain | Each mode: allow (stop) · deny (stop, only Webhook/AlwaysDeny) · no opinion (next). All no opinion → 403. One allow is enough. RBAC never denies. Default with no flag: AlwaysAllow | [07-10](07-security/10-authorization.md) |
+| Groups | From the credential, not objects: cert `O=`, token file 4th column, OIDC `--oidc-groups-claim`; SAs get `system:serviceaccounts[:<ns>]`. `system:masters` skips authorization | [07-10](07-security/10-authorization.md) |
+| ABAC | `--authorization-mode=ABAC --authorization-policy-file=<jsonl>`; one `Policy` per line (`apiVersion: abac.authorization.kubernetes.io/v1beta1`); no verbs, only `readonly`; restart to reload | [07-10](07-security/10-authorization.md) |
 | Authorization modes | `--authorization-mode`: Node, RBAC, ABAC, Webhook, AlwaysAllow/AlwaysDeny. kubeadm: `Node,RBAC`. First mode to allow or deny decides | [07-01](07-security/01-kubernetes-security-primitives.md) |
 | NetworkPolicy default | All Pods can reach all Pods; policies need a CNI that enforces them (Calico, Cilium; not Flannel) | [07-01](07-security/01-kubernetes-security-primitives.md) |
 
