@@ -823,6 +823,18 @@ k config set-context <ctx> --cluster=<cluster> --user=<user> --namespace=<ns>
 k config view --minify
 ```
 
+API groups ([07-09](07-security/09-api-groups.md)):
+
+```bash
+k api-resources | grep -i <kind>                # APIVERSION: group before "/", none = core ("")
+k api-resources --api-group=''                  # core group only
+k get deploy -v=6                               # the REST path kubectl calls
+k get --raw /apis | jq -r '.groups[].name'
+k proxy &                                       # kubectl proxy: 127.0.0.1:8001, your kubeconfig identity
+curl http://localhost:8001/api/v1/pods
+curl -k https://localhost:6443/version          # anonymous allowed; / gives 403
+```
+
 ## 8. Storage
 
 ## 9. Networking

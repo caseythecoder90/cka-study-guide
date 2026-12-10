@@ -1,0 +1,41 @@
+@startuml
+!include ../../../tools/diagrams/cka-theme.puml
+
+title Paths served by https://<api-server>:6443
+
+rectangle "Core group\n<size:11>no group name in the path</size>" <<group>> {
+  rectangle "/api/v1" as core <<plain>>
+  rectangle "pods · services · nodes · namespaces\nconfigmaps · secrets · serviceaccounts\npersistentvolumes · persistentvolumeclaims\nevents · endpoints · replicationcontrollers\n<size:11>YAML: apiVersion: v1 · RBAC apiGroups: empty string</size>" as coreres <<muted>>
+  core -[hidden]down-> coreres
+}
+
+rectangle "Named groups\n<size:11>/apis/<group>/<version>/<resource></size>" <<group>> {
+  rectangle "/apis/apps/v1\n<size:11>deployments · replicasets · statefulsets · daemonsets</size>" as apps <<plain>>
+  rectangle "/apis/networking.k8s.io/v1\n<size:11>networkpolicies · ingresses · ingressclasses</size>" as net <<plain>>
+  rectangle "/apis/rbac.authorization.k8s.io/v1\n<size:11>roles · rolebindings · clusterroles · clusterrolebindings</size>" as rbac <<plain>>
+  rectangle "/apis/certificates.k8s.io/v1\n<size:11>certificatesigningrequests</size>" as cert <<plain>>
+  rectangle "... storage.k8s.io · batch · autoscaling · policy · CRD groups" as more <<muted>>
+  apps -[hidden]down-> net
+  net -[hidden]down-> rbac
+  rbac -[hidden]down-> cert
+  cert -[hidden]down-> more
+}
+
+rectangle "Not resources\n<size:11>no group, no verbs on objects</size>" <<group>> {
+  rectangle "/version" as ver <<plain>>
+  rectangle "/livez · /readyz · /healthz" as hz <<plain>>
+  rectangle "/metrics" as met <<plain>>
+  rectangle "/openapi/v2 · /openapi/v3" as oa <<plain>>
+  rectangle "/logs\n<size:11>files in the node's /var/log</size>" as logs <<plain>>
+  ver -[hidden]down-> hz
+  hz -[hidden]down-> met
+  met -[hidden]down-> oa
+  oa -[hidden]down-> logs
+}
+
+rectangle "Verbs on a resource\n<size:11>what RBAC rules grant</size>" <<groupGood>> {
+  rectangle "get · list · watch\ncreate · update · patch\ndelete · deletecollection" as verbs <<good>>
+}
+
+apps --> verbs
+@enduml
