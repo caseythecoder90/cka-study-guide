@@ -844,6 +844,17 @@ k auth can-i list pods --as jane --as-group dev-users -n dev
 openssl req -new -key jane.key -subj "/CN=jane/O=dev-users" -out jane.csr   # group = O=
 ```
 
+RBAC ([07-11](07-security/11-rbac.md)):
+
+```bash
+k create role developer -n dev --verb=get,list,watch,create,update,delete --resource=pods
+k create rolebinding devuser-developer-binding -n dev --role=developer --user=dev-user
+k get rolebindings -A -o wide                       # who is bound to what
+k describe role developer -n dev
+k auth can-i create pods -n dev --as dev-user
+k auth can-i --list -n dev --as dev-user
+```
+
 ## 8. Storage
 
 ## 9. Networking

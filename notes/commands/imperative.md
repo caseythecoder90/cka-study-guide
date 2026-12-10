@@ -66,6 +66,8 @@ k create service loadbalancer web-svc --tcp=80:8080 $do                         
 ```bash
 k create serviceaccount build-bot $do
 k create role pod-reader --verb=get,list,watch --resource=pods $do
+k create role deploy-mgr --verb=get,list,create --resource=deployments.apps,pods $do   # group filled in; same verbs for all
+k create role blue-only --verb=get,delete --resource=pods --resource-name=blue $do      # resourceNames (not for create/list)
 k create rolebinding pod-reader-bind --role=pod-reader --user=jane --serviceaccount=dev:build-bot $do
 k create clusterrole node-reader --verb=get,list --resource=nodes $do
 k create clusterrolebinding node-reader-bind --clusterrole=node-reader --group=ops $do

@@ -262,6 +262,9 @@
 | Authorization chain | Each mode: allow (stop) · deny (stop, only Webhook/AlwaysDeny) · no opinion (next). All no opinion → 403. One allow is enough. RBAC never denies. Default with no flag: AlwaysAllow | [07-10](07-security/10-authorization.md) |
 | Groups | From the credential, not objects: cert `O=`, token file 4th column, OIDC `--oidc-groups-claim`; SAs get `system:serviceaccounts[:<ns>]`. `system:masters` skips authorization | [07-10](07-security/10-authorization.md) |
 | ABAC | `--authorization-mode=ABAC --authorization-policy-file=<jsonl>`; one `Policy` per line (`apiVersion: abac.authorization.kubernetes.io/v1beta1`); no verbs, only `readonly`; restart to reload | [07-10](07-security/10-authorization.md) |
+| RBAC rule | `apiGroups` (`""` core) + `resources` (lowercase plural, `pods/log`) + `verbs`; optional `resourceNames` (not for `create`; `list`/`watch` only with a name field selector). Rules only add; any matching rule allows | [07-11](07-security/11-rbac.md) |
+| RoleBinding | Same namespace as the Role; `roleRef` immutable (delete + recreate); subjects `User`/`Group` (apiGroup `rbac.authorization.k8s.io`) or `ServiceAccount` (+ `namespace`) | [07-11](07-security/11-rbac.md) |
+| kubectl verbs | `get pods` = list · `get pod x` = get · `-w` = watch · `logs` = get `pods/log` · `exec` = create `pods/exec` · `edit` = get + patch | [07-11](07-security/11-rbac.md) |
 | Authorization modes | `--authorization-mode`: Node, RBAC, ABAC, Webhook, AlwaysAllow/AlwaysDeny. kubeadm: `Node,RBAC`. First mode to allow or deny decides | [07-01](07-security/01-kubernetes-security-primitives.md) |
 | NetworkPolicy default | All Pods can reach all Pods; policies need a CNI that enforces them (Calico, Cilium; not Flannel) | [07-01](07-security/01-kubernetes-security-primitives.md) |
 
