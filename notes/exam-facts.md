@@ -255,6 +255,10 @@
 | Kubeconfig lookup | `--kubeconfig` > `KUBECONFIG` (colon-separated, merged) > `~/.kube/config`. kubeadm admin: `/etc/kubernetes/admin.conf` | [07-08](07-security/08-kubeconfig.md) |
 | Kubeconfig layout | `clusters` (server, CA) · `users` (cert+key, token, exec) · `contexts` (cluster + user + optional `namespace`) · top-level `current-context`. `-data` fields = base64 inline; file paths should be absolute | [07-08](07-security/08-kubeconfig.md) |
 | Context commands | `use-context` (persistent) vs `--context` (one command); `set-context --current --namespace=x`; `--embed-certs=true` inlines files | [07-08](07-security/08-kubeconfig.md) |
+| API paths | Core group `/api/v1` (`apiVersion: v1`, RBAC `apiGroups: [""]`); named groups `/apis/<group>/<version>` (`apps/v1` → `["apps"]`). Non-resource: `/version`, `/livez`, `/readyz`, `/healthz` (deprecated), `/metrics`, `/openapi/v2,v3`, `/logs` | [07-09](07-security/09-api-groups.md) |
+| Anonymous access | `/version`, `/livez`, `/readyz`, `/healthz` via ClusterRole `system:public-info-viewer`; anything else → 403 as `system:anonymous` | [07-09](07-security/09-api-groups.md) |
+| Verbs | GET one = `get`, GET many = `list`, `?watch` = `watch`, POST = `create`, PUT = `update`, PATCH = `patch`, DELETE = `delete`/`deletecollection`. Subresources: `pods/log`, `pods/exec`, `deployments/scale` | [07-09](07-security/09-api-groups.md) |
+| kubectl proxy | `127.0.0.1:8001`, plain HTTP, forwards with your kubeconfig identity. Not kube-proxy | [07-09](07-security/09-api-groups.md) |
 | Authorization modes | `--authorization-mode`: Node, RBAC, ABAC, Webhook, AlwaysAllow/AlwaysDeny. kubeadm: `Node,RBAC`. First mode to allow or deny decides | [07-01](07-security/01-kubernetes-security-primitives.md) |
 | NetworkPolicy default | All Pods can reach all Pods; policies need a CNI that enforces them (Calico, Cilium; not Flannel) | [07-01](07-security/01-kubernetes-security-primitives.md) |
 

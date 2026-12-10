@@ -152,3 +152,28 @@ k config set-context jane --cluster=kubernetes --user=jane
 k --context jane auth whoami
 grep cluster-signing /etc/kubernetes/manifests/kube-controller-manager.yaml   # the CA it signs with
 ```
+
+## API groups and raw API access
+
+Chapter: [07-09](../07-security/09-api-groups.md).
+
+```bash
+k api-resources | grep -i <kind>                # APIVERSION: group before the "/", none = core ("")
+k api-resources --api-group=apps                # one group
+k api-resources --api-group=''                  # core group only
+k api-resources -o wide                         # + VERBS
+k get deploy -v=6                               # the REST path kubectl calls
+k get --raw /                                   # every top-level path
+k get --raw /apis | jq -r '.groups[].name'      # every named group
+k get --raw /apis/apps/v1 | jq -r '.resources[].name'
+k auth can-i list deployments.apps --as <user> -n <ns>   # resource.group removes doubt
+```
+
+```bash
+curl -k https://localhost:6443/version          # anonymous: works (system:public-info-viewer)
+curl -k https://localhost:6443/                 # anonymous: 403
+curl https://localhost:6443/apis --cacert /etc/kubernetes/pki/ca.crt --cert admin.crt --key admin.key
+k proxy &                                       # 127.0.0.1:8001, uses kubeconfig credentials
+curl http://localhost:8001/apis/apps/v1/deployments
+kill %1
+```

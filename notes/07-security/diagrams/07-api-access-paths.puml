@@ -1,0 +1,20 @@
+@startuml
+!include ../../../tools/diagrams/cka-theme.puml
+left to right direction
+
+rectangle "curl with certificates\n<size:11>~--cert ~--key ~--cacert</size>" as c1 <<plain>>
+rectangle "curl http://localhost:8001\n<size:11>no credentials needed</size>" as c2 <<plain>>
+rectangle "kubectl get ~--raw /apis\n<size:11>one-off, no extra process</size>" as c3 <<plain>>
+
+rectangle "kubectl proxy\n<size:11>listens on 127.0.0.1:8001</size>\n<size:11>adds kubeconfig credentials</size>" as kp <<accent>>
+
+rectangle "kube-apiserver :6443\n<size:11>authentication → authorization → admission</size>" as api <<good>>
+
+rectangle "kube-proxy is unrelated\n<size:11>DaemonSet on every node · iptables/IPVS for Services</size>" as kube <<bad>>
+
+c1 --> api : HTTPS
+c2 --> kp : HTTP
+kp --> api : HTTPS
+c3 --> api : HTTPS
+api -[hidden]down-> kube
+@enduml
