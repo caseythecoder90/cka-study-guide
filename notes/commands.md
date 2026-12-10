@@ -855,6 +855,16 @@ k auth can-i create pods -n dev --as dev-user
 k auth can-i --list -n dev --as dev-user
 ```
 
+ClusterRoles ([07-12](07-security/12-cluster-roles.md)):
+
+```bash
+k api-resources --namespaced=false
+k create clusterrole node-admin --verb=get,list,watch,delete --resource=nodes
+k create clusterrolebinding michelle-node-admin --clusterrole=node-admin --user=michelle
+k create rolebinding dev-view -n dev --clusterrole=view --user=jane      # one namespace only
+k auth can-i list nodes --as michelle
+```
+
 ## 8. Storage
 
 ## 9. Networking

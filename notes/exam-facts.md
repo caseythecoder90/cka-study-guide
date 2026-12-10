@@ -265,6 +265,9 @@
 | RBAC rule | `apiGroups` (`""` core) + `resources` (lowercase plural, `pods/log`) + `verbs`; optional `resourceNames` (not for `create`; `list`/`watch` only with a name field selector). Rules only add; any matching rule allows | [07-11](07-security/11-rbac.md) |
 | RoleBinding | Same namespace as the Role; `roleRef` immutable (delete + recreate); subjects `User`/`Group` (apiGroup `rbac.authorization.k8s.io`) or `ServiceAccount` (+ `namespace`) | [07-11](07-security/11-rbac.md) |
 | kubectl verbs | `get pods` = list · `get pod x` = get · `-w` = watch · `logs` = get `pods/log` · `exec` = create `pods/exec` · `edit` = get + patch | [07-11](07-security/11-rbac.md) |
+| Scope | Cluster-scoped: nodes, PVs, storageclasses, namespaces, clusterroles/bindings, CSRs, priorityclasses. PVC and Role are namespaced. `k api-resources --namespaced=false` | [07-12](07-security/12-cluster-roles.md) |
+| Binding combos | Role+RoleBinding = one ns · ClusterRole+RoleBinding = binding's ns only · ClusterRole+ClusterRoleBinding = cluster-scoped + all ns · Role+ClusterRoleBinding impossible | [07-12](07-security/12-cluster-roles.md) |
+| Built-in ClusterRoles | `cluster-admin` (all) · `admin` (ns, incl. Roles) · `edit` (no Roles) · `view` (no Secrets, no Roles). kubeadm admins: ClusterRoleBindings `cluster-admin` → `system:masters`, `kubeadm:cluster-admins` | [07-12](07-security/12-cluster-roles.md) |
 | Authorization modes | `--authorization-mode`: Node, RBAC, ABAC, Webhook, AlwaysAllow/AlwaysDeny. kubeadm: `Node,RBAC`. First mode to allow or deny decides | [07-01](07-security/01-kubernetes-security-primitives.md) |
 | NetworkPolicy default | All Pods can reach all Pods; policies need a CNI that enforces them (Calico, Cilium; not Flannel) | [07-01](07-security/01-kubernetes-security-primitives.md) |
 

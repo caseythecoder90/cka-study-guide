@@ -1,0 +1,19 @@
+@startuml
+!include ../../../tools/diagrams/cka-theme.puml
+
+rectangle "Role + RoleBinding" <<groupGood>> {
+  rectangle "Namespaced resources\nin ONE namespace\n<size:11>both objects in that namespace</size>" as c1 <<good>>
+}
+rectangle "ClusterRole + RoleBinding" <<groupGood>> {
+  rectangle "Namespaced resources\nin the binding's namespace only\n<size:11>reuse one role (view, edit, admin) per namespace</size>" as c2 <<good>>
+}
+rectangle "ClusterRole + ClusterRoleBinding" <<groupGood>> {
+  rectangle "Cluster-scoped resources (nodes, PVs, namespaces)\n+ namespaced resources in ALL namespaces\n+ non-resource URLs (/healthz, /metrics)" as c3 <<accent>>
+}
+rectangle "Role + ClusterRoleBinding" <<groupBad>> {
+  rectangle "Not possible\n<size:11>a ClusterRoleBinding's roleRef must be a ClusterRole</size>" as c4 <<bad>>
+}
+c1 -[hidden]right-> c2
+c3 -[hidden]right-> c4
+c1 -[hidden]down-> c3
+@enduml
