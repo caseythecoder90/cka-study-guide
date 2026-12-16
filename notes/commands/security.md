@@ -292,3 +292,19 @@ k get pod web -o jsonpath='{.spec.containers[0].securityContext}'
 k label ns dev pod-security.kubernetes.io/enforce=restricted
 k get ns --show-labels | grep pod-security
 ```
+
+## NetworkPolicies
+
+Chapter: [07-17](../07-security/17-network-policies.md). No generator: copy YAML from the docs page.
+
+```bash
+k get pods -n kube-system | grep -Ei 'calico|cilium|flannel'   # does the CNI enforce policies?
+k get netpol -A
+k describe netpol <name> -n <ns>                 # how rules were read (AND vs OR)
+k get pods -n <ns> --show-labels
+k get ns --show-labels                           # kubernetes.io/metadata.name=<ns>
+k explain networkpolicy.spec.ingress.from
+k -n <ns> run t --rm -it --image=busybox --restart=Never --labels=app=frontend -- wget -qO- -T 2 http://backend:8080
+k -n <ns> exec deploy/frontend -- nc -zv -w 2 backend 8080   # timeout = blocked, refused = allowed but closed
+k -n <ns> exec deploy/frontend -- nslookup backend           # DNS after an egress deny
+```

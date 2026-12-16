@@ -78,6 +78,8 @@ k set serviceaccount deploy/web build-bot            # no run/create flag for a 
 k create secret docker-registry regcred --docker-server=<reg> --docker-username=<u> --docker-password=<p> $do
 # imagePullSecrets has no flag: add spec.imagePullSecrets to $do output, or patch the ServiceAccount
 # securityContext has no flag: add it to $do output (k explain pod.spec.containers.securityContext)
+# NetworkPolicy has no generator: copy from kubernetes.io "Network Policies" and edit
+k run t --rm -it --image=busybox --restart=Never --labels=app=frontend -- wget -qO- -T 2 http://backend:8080   # labelled test Pod
 k auth can-i list pods --as=jane -n dev              # verify
 k auth can-i list pods --as=system:serviceaccount:dev:build-bot -n dev
 ```

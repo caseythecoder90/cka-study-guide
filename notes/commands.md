@@ -904,6 +904,15 @@ k exec <pod> -- id
 k label ns <ns> pod-security.kubernetes.io/enforce=restricted
 ```
 
+NetworkPolicies ([07-17](07-security/17-network-policies.md)):
+
+```bash
+k get netpol -A
+k describe netpol <name> -n <ns>
+k get pods -n <ns> --show-labels ; k get ns --show-labels
+k -n <ns> run t --rm -it --image=busybox --restart=Never --labels=app=x -- wget -qO- -T 2 http://<svc>:<port>
+```
+
 ## 8. Storage
 
 ## 9. Networking

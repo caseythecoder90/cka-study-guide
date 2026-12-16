@@ -1,0 +1,18 @@
+@startuml
+!include ../../../tools/diagrams/cka-theme.puml
+left to right direction
+
+rectangle "Namespace shop\n<size:11>default-deny: ingress + egress for every Pod</size>" <<groupGood>> {
+  rectangle "frontend\n<size:11>app=frontend</size>" as fe <<plain>>
+  rectangle "backend\n<size:11>app=backend · port 8080</size>" as be <<accent>>
+  rectangle "db\n<size:11>app=db · port 5432</size>" as db <<accent>>
+}
+rectangle "Namespace kube-system\n<size:11>CoreDNS k8s-app=kube-dns</size>" as dns <<plain>>
+rectangle "Internet / ingress controller" as ext <<plain>>
+
+ext --> fe : TCP 80
+fe --> be : TCP 8080
+be --> db : TCP 5432
+fe ..> dns : UDP+TCP 53
+be ..> dns : UDP+TCP 53
+@enduml

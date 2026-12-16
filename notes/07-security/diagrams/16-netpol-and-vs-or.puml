@@ -1,0 +1,16 @@
+@startuml
+!include ../../../tools/diagrams/cka-theme.puml
+
+rectangle "ONE list item: namespaceSelector AND podSelector" <<groupGood>> {
+  rectangle "from:\n- namespaceSelector: {team: ops}\n  podSelector: {app: prom}\n<size:11>(no dash before podSelector)</size>" as y1 <<plain>>
+  rectangle "Allowed: Pods labelled app=prom\nthat are in namespaces labelled team=ops" as r1 <<good>>
+  y1 -[hidden]down-> r1
+}
+
+rectangle "TWO list items: namespaceSelector OR podSelector" <<groupBad>> {
+  rectangle "from:\n- namespaceSelector: {team: ops}\n- podSelector: {app: prom}\n<size:11>(dash before podSelector)</size>" as y2 <<plain>>
+  rectangle "Allowed: EVERY Pod in team=ops namespaces\nOR app=prom Pods in the policy's own namespace" as r2 <<bad>>
+  y2 -[hidden]down-> r2
+}
+r1 -[hidden]right-> r2
+@enduml
