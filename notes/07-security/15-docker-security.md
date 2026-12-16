@@ -41,7 +41,7 @@ FROM ubuntu
 USER 1000                                    # bake it into the image
 ```
 
-Run-time settings win over the image's `USER`. In Kubernetes the same choice is `securityContext.runAsUser` (next chapter).
+Run-time settings win over the image's `USER`. In Kubernetes the same choice is `securityContext.runAsUser` ([16](16-security-contexts.md)).
 
 **Root in a container is real root (UID 0) on the host**, unless user namespaces are enabled (they map container root to an unprivileged host UID; off by default). A root process that escapes its namespaces, or writes to a mounted host directory, acts as root on the node. That's why "don't run as root" is the first rule.
 
@@ -71,7 +71,7 @@ capsh --decode=00000000a80425fb             # on the node: hex mask -> names
 
 ## 4. From Docker flags to Kubernetes
 
-| `docker run` | Pod/container `securityContext` (next chapter) |
+| `docker run` | Pod/container `securityContext` ([16](16-security-contexts.md)) |
 |---|---|
 | `--user=1001` | `runAsUser: 1001` |
 | `--user=1001:3000` | `runAsUser: 1001` + `runAsGroup: 3000` |

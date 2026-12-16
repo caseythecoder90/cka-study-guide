@@ -77,6 +77,7 @@ k create token build-bot                             # short-lived token for a S
 k set serviceaccount deploy/web build-bot            # no run/create flag for a Pod: set it on the Deployment, or edit $do output
 k create secret docker-registry regcred --docker-server=<reg> --docker-username=<u> --docker-password=<p> $do
 # imagePullSecrets has no flag: add spec.imagePullSecrets to $do output, or patch the ServiceAccount
+# securityContext has no flag: add it to $do output (k explain pod.spec.containers.securityContext)
 k auth can-i list pods --as=jane -n dev              # verify
 k auth can-i list pods --as=system:serviceaccount:dev:build-bot -n dev
 ```

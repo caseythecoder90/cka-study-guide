@@ -1,0 +1,15 @@
+@startuml
+!include ../../../tools/diagrams/cka-theme.puml
+
+rectangle "Pod spec.securityContext\n<size:11>runAsUser: 1000 · fsGroup: 2000</size>\n<size:11>applies to every container</size>" as pod <<accent>>
+
+rectangle "container app\n<size:11>no securityContext</size>" <<group>> {
+  rectangle "runs as UID 1000\n<size:11>inherited from the Pod</size>" as a <<plain>>
+}
+rectangle "container sidecar\n<size:11>securityContext: runAsUser 3000</size>\n<size:11>capabilities.add: [NET_ADMIN]</size>" <<groupGood>> {
+  rectangle "runs as UID 3000\n<size:11>container value wins over the Pod's</size>\n<size:11>capabilities: container level only</size>" as b <<good>>
+}
+
+pod --> a
+pod --> b
+@enduml

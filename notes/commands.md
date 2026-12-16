@@ -895,6 +895,15 @@ capsh --decode=<hex>                             # on the node
 ps -ef | grep '<command>'                        # container process on the host
 ```
 
+Security contexts ([07-16](07-security/16-security-contexts.md)):
+
+```bash
+k explain pod.spec.containers.securityContext   # capabilities: container level only
+k replace --force -f pod.yaml                   # apply securityContext changes
+k exec <pod> -- id
+k label ns <ns> pod-security.kubernetes.io/enforce=restricted
+```
+
 ## 8. Storage
 
 ## 9. Networking
