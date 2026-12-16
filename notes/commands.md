@@ -865,6 +865,17 @@ k create rolebinding dev-view -n dev --clusterrole=view --user=jane      # one n
 k auth can-i list nodes --as michelle
 ```
 
+ServiceAccounts ([07-13](07-security/13-service-accounts.md)):
+
+```bash
+k create sa dashboard-sa
+k set serviceaccount deploy/web dashboard-sa
+k create rolebinding sa-read --role=pod-reader --serviceaccount=default:dashboard-sa
+k auth can-i list pods --as system:serviceaccount:default:dashboard-sa
+k create token dashboard-sa --duration 2h
+k exec <pod> -- ls /var/run/secrets/kubernetes.io/serviceaccount
+```
+
 ## 8. Storage
 
 ## 9. Networking
