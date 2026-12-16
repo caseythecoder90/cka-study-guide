@@ -275,3 +275,20 @@ ps -ef | grep '<command>'                             # on the node: the same pr
 crictl ps --name <container> -q | xargs crictl inspect | grep '"pid"'
 docker run --user=1001 --cap-drop ALL --cap-add NET_BIND_SERVICE nginx   # Docker equivalents
 ```
+
+## Security contexts
+
+Chapter: [07-16](../07-security/16-security-contexts.md).
+
+```bash
+k explain pod.spec.securityContext                      # Pod-level fields
+k explain pod.spec.containers.securityContext           # container-level fields (capabilities here)
+k run web --image=busybox $do -- sleep 3600 > web.yaml  # then add securityContext blocks
+k replace --force -f web.yaml                           # most fields can't change on a running Pod
+k exec web -- id
+k exec web -- grep Cap /proc/1/status
+k exec web -- touch /test                               # Read-only file system?
+k get pod web -o jsonpath='{.spec.containers[0].securityContext}'
+k label ns dev pod-security.kubernetes.io/enforce=restricted
+k get ns --show-labels | grep pod-security
+```
