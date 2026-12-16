@@ -75,6 +75,8 @@ k create rolebinding dev-view -n dev --clusterrole=view --user=jane $do         
 k create clusterrolebinding node-reader-bind --clusterrole=node-reader --group=ops $do
 k create token build-bot                             # short-lived token for a ServiceAccount
 k set serviceaccount deploy/web build-bot            # no run/create flag for a Pod: set it on the Deployment, or edit $do output
+k create secret docker-registry regcred --docker-server=<reg> --docker-username=<u> --docker-password=<p> $do
+# imagePullSecrets has no flag: add spec.imagePullSecrets to $do output, or patch the ServiceAccount
 k auth can-i list pods --as=jane -n dev              # verify
 k auth can-i list pods --as=system:serviceaccount:dev:build-bot -n dev
 ```

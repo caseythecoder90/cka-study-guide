@@ -245,3 +245,19 @@ k exec <pod> -- cat /var/run/secrets/kubernetes.io/serviceaccount/token
 curl -k https://<cp-ip>:6443/api/v1/namespaces/default/pods -H "Authorization: Bearer $(cat /tmp/token)"
 k get secret <sa-token-secret> -o jsonpath='{.data.token}' | base64 -d   # long-lived Secret token
 ```
+
+## Image security: private registries
+
+Chapter: [07-14](../07-security/14-image-security.md).
+
+```bash
+k create secret docker-registry regcred -n dev --docker-server=registry.example.com \
+  --docker-username=registry-user --docker-password='s3cret'
+k patch serviceaccount default -n dev -p '{"imagePullSecrets": [{"name": "regcred"}]}'   # every new Pod using it
+k explain pod.spec.imagePullSecrets
+k describe pod web -n dev | tail -20                        # ErrImagePull / ImagePullBackOff reason
+k get secret regcred -n dev -o jsonpath='{.data.\.dockerconfigjson}' | base64 -d
+k set image deploy/web app=registry.example.com/apps/internal-app:1.4 -n dev
+crictl pull --creds registry-user:'s3cret' registry.example.com/apps/internal-app:1.4   # on the node
+crictl images | grep internal-app
+```
