@@ -187,7 +187,9 @@ spec:
 
 ### Example 2: three tiers, both directions
 
-![Namespace shop has a default deny for ingress and egress. Traffic from the internet or ingress controller reaches frontend (app=frontend) on TCP 80; frontend reaches backend (app=backend) on TCP 8080; backend reaches db (app=db) on TCP 5432. Frontend and backend also reach CoreDNS (k8s-app=kube-dns) in kube-system on UDP and TCP 53](./diagrams/17-netpol-three-tier.svg)
+![Namespace shop has a default deny for ingress and egress. Traffic from the internet or ingress controller reaches frontend (app=frontend) on TCP 80; frontend reaches backend (app=backend) on TCP 5000; backend reaches db (app=db) on TCP 3306. Frontend and backend also reach CoreDNS (k8s-app=kube-dns) in kube-system on UDP and TCP 53](./diagrams/17-netpol-three-tier.svg)
+
+This is the course's web → API → database example (ports 80, 5000, 3306). Its five rules map onto the policies below: ingress 80 and egress 5000 on frontend, ingress 5000 and egress 3306 on backend, ingress 3306 on db.
 
 With Example 1 in place, each hop needs **egress on the sender and ingress on the receiver**:
 
@@ -207,7 +209,7 @@ spec:
   - to:
     - podSelector: {matchLabels: {app: backend}}
     ports:
-    - {protocol: TCP, port: 8080}
+    - {protocol: TCP, port: 5000}
 ---
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
@@ -221,12 +223,12 @@ spec:
   - from:
     - podSelector: {matchLabels: {app: frontend}}
     ports:
-    - {protocol: TCP, port: 8080}
+    - {protocol: TCP, port: 5000}
   egress:
   - to:
     - podSelector: {matchLabels: {app: db}}
     ports:
-    - {protocol: TCP, port: 5432}
+    - {protocol: TCP, port: 3306}
 ---
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
@@ -240,7 +242,7 @@ spec:
   - from:
     - podSelector: {matchLabels: {app: backend}}
     ports:
-    - {protocol: TCP, port: 5432}
+    - {protocol: TCP, port: 3306}
 ```
 
 Without the default-deny of Example 1, you'd only need the `ingress` parts: unselected directions stay open.
@@ -336,16 +338,26 @@ k label ns monitoring team=ops             # add a label a policy expects
 
 ```bash
 k -n shop run t --rm -it --image=busybox --restart=Never --labels=app=frontend -- \
-  wget -qO- -T 2 http://backend:8080       # should succeed
+  wget -qO- -T 2 http://backend:5000       # should succeed
 k -n shop run t --rm -it --image=busybox --restart=Never --labels=app=other -- \
-  wget -qO- -T 2 http://backend:8080       # should time out
-k -n shop exec deploy/frontend -- nc -zv -w 2 backend 8080   # from an existing Pod
+  wget -qO- -T 2 http://backend:5000       # should time out
+k -n shop exec deploy/frontend -- nc -zv -w 2 backend 5000   # from an existing Pod
 k -n shop exec deploy/frontend -- nslookup backend           # DNS still works?
 ```
 
-A blocked connection **times out** (packets dropped); `connection refused` means the network let it through and nothing listened. Troubleshooting order: Pod labels → policy `podSelector` → `from`/`to` selectors and AND/OR → ports (Pod port, not Service port) → egress on the client side and DNS → is the CNI enforcing at all.
+A blocked connection **times out** (packets dropped); `connection refused` means the network let it through and nothing listened. Troubleshooting order: Pod labels → policy `podSelector` → `from`/`to` selectors and AND/OR → ports (Pod port, not Service port) → egress on the client side and DNS → is the CNI enforcing at all (section 7).
 
-## 7. What NetworkPolicy can't do
+## 7. Which CNI plugins enforce policies
+
+| Plugin | Enforces NetworkPolicy |
+|---|---|
+| Calico, Cilium, kube-router, Antrea | Yes |
+| Flannel | No (pair it with Calico, the "Canal" setup, to get policies) |
+| Weave Net, Romana | Did, but no longer maintained: don't expect them on a current cluster |
+
+A cluster whose CNI doesn't enforce policies **accepts** them without any error or warning: the object exists and nothing is blocked. If a correct-looking policy has no effect, check the CNI first.
+
+## 8. What NetworkPolicy can't do
 
 | Wanted | Use instead |
 |---|---|
@@ -356,6 +368,14 @@ A blocked connection **times out** (packets dropped); `connection refused` means
 | TLS, logging of blocked traffic | Service mesh, CNI features |
 
 If an exam task routes `/path` to a Service, it's an Ingress or HTTPRoute task, not a NetworkPolicy task.
+
+## 9. Corrections to the slides
+
+| Slide or lecture | Correct |
+|---|---|
+| "Kubernetes is configured by default with an all allow rule" | There's no rule object: traffic is open because no policy selects the Pods. The first policy that selects a Pod closes that direction for it |
+| Supported solutions: kube-router, Calico, Romana, Weave Net | Romana and Weave Net are no longer maintained. Current enforcing plugins: Calico, Cilium, kube-router, Antrea |
+| "Once this policy is created, it blocks all other traffic to the pod" | Only in the directions listed in `policyTypes`, and traffic from the Pod's own node is still allowed |
 
 ---
 
