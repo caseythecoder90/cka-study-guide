@@ -53,3 +53,19 @@ k config unset users.dev-user
 ```bash
 k config view --raw -o jsonpath='{.users[?(@.name=="admin")].user.client-certificate-data}' | base64 -d | openssl x509 -noout -subject
 ```
+
+## kubectx and kubens (not on the exam machine)
+
+Chapter: [07-18](../07-security/18-kubectx-and-kubens.md).
+
+```bash
+kubectx                      # list / pick (fzf) contexts      = k config get-contexts
+kubectx prod                 # switch                           = k config use-context prod
+kubectx -                    # previous context
+kubectx prod=<long-name>     # rename                           = k config rename-context <long-name> prod
+kubectx -s staging           # shell scoped to one context
+kubectx -r prod              # read-only shell
+kubens payments              # set namespace                    = k config set-context --current --namespace=payments
+kubens -                     # previous namespace
+kubens -c                    # current namespace                = k config view --minify -o jsonpath='{..namespace}'
+```

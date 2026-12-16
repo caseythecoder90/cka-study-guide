@@ -823,6 +823,14 @@ k config set-context <ctx> --cluster=<cluster> --user=<user> --namespace=<ns>
 k config view --minify
 ```
 
+kubectx and kubens ([07-18](07-security/18-kubectx-and-kubens.md), not on the exam machine):
+
+```bash
+kubectx prod ; kubectx -     # switch context, switch back
+kubens payments ; kubens -   # switch namespace, switch back
+kubectx -r prod              # read-only shell
+```
+
 API groups ([07-09](07-security/09-api-groups.md)):
 
 ```bash
