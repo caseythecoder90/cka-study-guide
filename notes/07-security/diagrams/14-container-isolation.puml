@@ -1,0 +1,20 @@
+@startuml
+!include ../../../tools/diagrams/cka-theme.puml
+
+rectangle "Node (one Linux kernel, shared by everything)" <<group>> {
+  rectangle "Host view: ps aux on the node\n<size:11>sees every process, including the container's</size>" <<group>> {
+    rectangle "systemd (PID 1) · sshd · kubelet · containerd" as hp <<plain>>
+    rectangle "PID 3802 containerd-shim" as shim <<plain>>
+    rectangle "PID 3816 root  sleep 3600" as hs <<accent>>
+    hp -[hidden]down-> shim
+    shim -[hidden]down-> hs
+  }
+  rectangle "Container view: ps aux inside\n<size:11>its own PID namespace: sees only itself</size>" <<groupGood>> {
+    rectangle "PID 1 root  sleep 3600" as cs <<accent>>
+    label "Same sleep process as host PID 3816:\none process, two PIDs.\nUID 0 inside = UID 0 on the host,\nbut only 14 of root's capabilities\nunless --privileged." as l
+    cs -[hidden]down-> l
+  }
+  hs -[hidden]right-> cs
+}
+
+@enduml

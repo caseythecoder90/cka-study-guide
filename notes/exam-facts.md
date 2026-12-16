@@ -275,6 +275,8 @@
 | Image name defaults | No host = `docker.io`, no path = `library/`, no tag = `latest`. `nginx` = `docker.io/library/nginx:latest`. Digest `@sha256:` wins over tag | [07-14](07-security/14-image-security.md) |
 | imagePullPolicy default | No tag or `:latest` → `Always`; other tag or digest → `IfNotPresent`. Set at creation, not updated later | [07-14](07-security/14-image-security.md) |
 | Private registry | `k create secret docker-registry` → type `kubernetes.io/dockerconfigjson`, key `.dockerconfigjson`; Pod `spec.imagePullSecrets` (same namespace), or on the ServiceAccount (copied at Pod creation). Node-level alternatives: kubelet credential provider, containerd config | [07-14](07-security/14-image-security.md) |
+| Container isolation | A container = a host process in Linux namespaces (PID, net, mount, UTS, IPC, user) + cgroups. Linux namespaces ≠ Kubernetes namespaces. Root in a container is UID 0 on the host (no user namespaces by default) | [07-15](07-security/15-docker-security.md) |
+| Default capabilities (containerd/Docker) | 14: CHOWN, DAC_OVERRIDE, FOWNER, FSETID, KILL, SETGID, SETUID, SETPCAP, SETFCAP, NET_BIND_SERVICE, NET_RAW, SYS_CHROOT, MKNOD, AUDIT_WRITE. Not SYS_ADMIN, NET_ADMIN, SYS_TIME. Names without `CAP_`. Privileged = all + host devices | [07-15](07-security/15-docker-security.md) |
 | Authorization modes | `--authorization-mode`: Node, RBAC, ABAC, Webhook, AlwaysAllow/AlwaysDeny. kubeadm: `Node,RBAC`. First mode to allow or deny decides | [07-01](07-security/01-kubernetes-security-primitives.md) |
 | NetworkPolicy default | All Pods can reach all Pods; policies need a CNI that enforces them (Calico, Cilium; not Flannel) | [07-01](07-security/01-kubernetes-security-primitives.md) |
 

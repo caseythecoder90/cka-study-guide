@@ -886,6 +886,15 @@ k describe pod <pod> | tail -20                  # ImagePullBackOff reason
 crictl pull --creds <u>:<p> <image>              # test on the node
 ```
 
+Container users and capabilities ([07-15](07-security/15-docker-security.md)):
+
+```bash
+k exec <pod> -- id
+k exec <pod> -- grep Cap /proc/1/status          # CapEff
+capsh --decode=<hex>                             # on the node
+ps -ef | grep '<command>'                        # container process on the host
+```
+
 ## 8. Storage
 
 ## 9. Networking
