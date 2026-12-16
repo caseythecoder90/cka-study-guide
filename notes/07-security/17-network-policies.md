@@ -323,6 +323,44 @@ spec:
 
 Use `ipBlock` for addresses **outside** the cluster. Pod IPs change; select Pods by label instead. Port ranges: `port: 30000` + `endPort: 32767` (numeric ports only).
 
+### Example 6: the course's db-policy (same app name in several namespaces)
+
+The API Pods in `dev`, `test` and `prod` all carry `name: api-pod`. Only the one in `prod` may reach the DB on 3306:
+
+```yaml
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: db-policy
+  namespace: prod                  # set it: otherwise it lands in your current namespace
+spec:
+  podSelector:
+    matchLabels:
+      role: db
+  policyTypes: [Ingress]
+  ingress:
+  - from:
+    - podSelector:
+        matchLabels:
+          name: api-pod
+      namespaceSelector:           # no dash: AND
+        matchLabels:
+          kubernetes.io/metadata.name: prod
+    ports:
+    - {protocol: TCP, port: 3306}
+```
+
+How each variant changes who gets in:
+
+| `from` entry | API Pod in prod | API Pods in dev, test | Any other Pod in prod |
+|---|:-:|:-:|:-:|
+| `podSelector` only | yes | **no**: a lone podSelector means the policy's own namespace | no |
+| `podSelector` AND `namespaceSelector` prod (above) | yes | no | no |
+| `namespaceSelector` prod only | yes | no | **yes** |
+| `podSelector` and `namespaceSelector` as **two** items (OR) | yes | no | **yes**: all of prod matches the second item |
+
+Because the policy already lives in `prod`, the first and second rows behave the same here. The `namespaceSelector` matters when the allowed Pods are in **another** namespace, for example an `api-pod` in `prod` reaching a DB in `data`.
+
 ## 6. Apply, inspect, test
 
 ```bash
@@ -375,6 +413,8 @@ If an exam task routes `/path` to a Service, it's an Ingress or HTTPRoute task, 
 |---|---|
 | "Kubernetes is configured by default with an all allow rule" | There's no rule object: traffic is open because no policy selects the Pods. The first policy that selects a Pod closes that direction for it |
 | Supported solutions: kube-router, Calico, Romana, Weave Net | Romana and Weave Net are no longer maintained. Current enforcing plugins: Calico, Cilium, kube-router, Antrea |
+| db-policy YAML: `ingress` (no colon) | `ingress:` with a colon; the slide's version fails to parse |
+| db-policy YAML without `metadata.namespace` | It's created in your current namespace. Set `namespace: prod` or use `-n prod` |
 | "Once this policy is created, it blocks all other traffic to the pod" | Only in the directions listed in `policyTypes`, and traffic from the Pod's own node is still allowed |
 
 ---
