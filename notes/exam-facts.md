@@ -272,6 +272,9 @@
 | Default ServiceAccount | `default` in every namespace; used when `serviceAccountName` is omitted; no permissions. `serviceAccountName` is immutable on a Pod | [07-13](07-security/13-service-accounts.md) |
 | SA token in a Pod | Projected volume `kube-api-access-*` at `/var/run/secrets/kubernetes.io/serviceaccount/` (`token`, `ca.crt`, `namespace`); ~1 h (`3607` s), refreshed at 80%, dies with the Pod. `automountServiceAccountToken: false` on SA or Pod (Pod wins) | [07-13](07-security/13-service-accounts.md) |
 | SA tokens by hand | `k create token <sa> --duration 2h` (stored nowhere). Long-lived: Secret `type: kubernetes.io/service-account-token` + annotation `kubernetes.io/service-account.name`. No auto Secrets since 1.24 | [07-13](07-security/13-service-accounts.md) |
+| Image name defaults | No host = `docker.io`, no path = `library/`, no tag = `latest`. `nginx` = `docker.io/library/nginx:latest`. Digest `@sha256:` wins over tag | [07-14](07-security/14-image-security.md) |
+| imagePullPolicy default | No tag or `:latest` → `Always`; other tag or digest → `IfNotPresent`. Set at creation, not updated later | [07-14](07-security/14-image-security.md) |
+| Private registry | `k create secret docker-registry` → type `kubernetes.io/dockerconfigjson`, key `.dockerconfigjson`; Pod `spec.imagePullSecrets` (same namespace), or on the ServiceAccount (copied at Pod creation). Node-level alternatives: kubelet credential provider, containerd config | [07-14](07-security/14-image-security.md) |
 | Authorization modes | `--authorization-mode`: Node, RBAC, ABAC, Webhook, AlwaysAllow/AlwaysDeny. kubeadm: `Node,RBAC`. First mode to allow or deny decides | [07-01](07-security/01-kubernetes-security-primitives.md) |
 | NetworkPolicy default | All Pods can reach all Pods; policies need a CNI that enforces them (Calico, Cilium; not Flannel) | [07-01](07-security/01-kubernetes-security-primitives.md) |
 

@@ -876,6 +876,16 @@ k create token dashboard-sa --duration 2h
 k exec <pod> -- ls /var/run/secrets/kubernetes.io/serviceaccount
 ```
 
+Image security ([07-14](07-security/14-image-security.md)):
+
+```bash
+k create secret docker-registry regcred --docker-server=<reg> --docker-username=<u> --docker-password=<p>
+# Pod: spec.imagePullSecrets: [{name: regcred}]   (same namespace)
+k patch sa default -p '{"imagePullSecrets": [{"name": "regcred"}]}'
+k describe pod <pod> | tail -20                  # ImagePullBackOff reason
+crictl pull --creds <u>:<p> <image>              # test on the node
+```
+
 ## 8. Storage
 
 ## 9. Networking
