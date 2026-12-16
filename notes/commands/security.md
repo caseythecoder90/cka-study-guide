@@ -261,3 +261,17 @@ k set image deploy/web app=registry.example.com/apps/internal-app:1.4 -n dev
 crictl pull --creds registry-user:'s3cret' registry.example.com/apps/internal-app:1.4   # on the node
 crictl images | grep internal-app
 ```
+
+## Container users and capabilities
+
+Chapter: [07-15](../07-security/15-docker-security.md).
+
+```bash
+k exec <pod> -- id                                    # which UID/GID the container runs as
+k exec <pod> -- ps                                    # PID 1 inside the container
+k exec <pod> -- grep Cap /proc/1/status               # CapEff = effective capabilities (hex)
+capsh --decode=00000000a80425fb                       # hex -> names (the 14 defaults)
+ps -ef | grep '<command>'                             # on the node: the same process, host PID
+crictl ps --name <container> -q | xargs crictl inspect | grep '"pid"'
+docker run --user=1001 --cap-drop ALL --cap-add NET_BIND_SERVICE nginx   # Docker equivalents
+```
