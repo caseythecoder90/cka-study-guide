@@ -268,6 +268,10 @@
 | Scope | Cluster-scoped: nodes, PVs, storageclasses, namespaces, clusterroles/bindings, CSRs, priorityclasses. PVC and Role are namespaced. `k api-resources --namespaced=false` | [07-12](07-security/12-cluster-roles.md) |
 | Binding combos | Role+RoleBinding = one ns · ClusterRole+RoleBinding = binding's ns only · ClusterRole+ClusterRoleBinding = cluster-scoped + all ns · Role+ClusterRoleBinding impossible | [07-12](07-security/12-cluster-roles.md) |
 | Built-in ClusterRoles | `cluster-admin` (all) · `admin` (ns, incl. Roles) · `edit` (no Roles) · `view` (no Secrets, no Roles). kubeadm admins: ClusterRoleBindings `cluster-admin` → `system:masters`, `kubeadm:cluster-admins` | [07-12](07-security/12-cluster-roles.md) |
+| ServiceAccount identity | User `system:serviceaccount:<ns>:<name>`, groups `system:serviceaccounts`, `system:serviceaccounts:<ns>`. RBAC flag `--serviceaccount=<ns>:<name>` | [07-13](07-security/13-service-accounts.md) |
+| Default ServiceAccount | `default` in every namespace; used when `serviceAccountName` is omitted; no permissions. `serviceAccountName` is immutable on a Pod | [07-13](07-security/13-service-accounts.md) |
+| SA token in a Pod | Projected volume `kube-api-access-*` at `/var/run/secrets/kubernetes.io/serviceaccount/` (`token`, `ca.crt`, `namespace`); ~1 h (`3607` s), refreshed at 80%, dies with the Pod. `automountServiceAccountToken: false` on SA or Pod (Pod wins) | [07-13](07-security/13-service-accounts.md) |
+| SA tokens by hand | `k create token <sa> --duration 2h` (stored nowhere). Long-lived: Secret `type: kubernetes.io/service-account-token` + annotation `kubernetes.io/service-account.name`. No auto Secrets since 1.24 | [07-13](07-security/13-service-accounts.md) |
 | Authorization modes | `--authorization-mode`: Node, RBAC, ABAC, Webhook, AlwaysAllow/AlwaysDeny. kubeadm: `Node,RBAC`. First mode to allow or deny decides | [07-01](07-security/01-kubernetes-security-primitives.md) |
 | NetworkPolicy default | All Pods can reach all Pods; policies need a CNI that enforces them (Calico, Cilium; not Flannel) | [07-01](07-security/01-kubernetes-security-primitives.md) |
 

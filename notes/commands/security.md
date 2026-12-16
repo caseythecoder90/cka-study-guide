@@ -227,3 +227,21 @@ k get clusterroles --no-headers | wc -l
 k auth can-i list nodes --as michelle
 k auth can-i list pods -A --as michelle
 ```
+
+## ServiceAccounts
+
+Chapter: [07-13](../07-security/13-service-accounts.md).
+
+```bash
+k create sa dashboard-sa -n default
+k get sa -n default
+k set serviceaccount deploy/web dashboard-sa -n default            # Deployment template: rolls out
+k get pod <pod> -o jsonpath='{.spec.serviceAccountName}'
+k create rolebinding dashboard-sa-read -n default --role=pod-reader --serviceaccount=default:dashboard-sa
+k auth can-i list pods -n default --as system:serviceaccount:default:dashboard-sa
+k create token dashboard-sa -n default --duration 2h > /tmp/token
+k exec <pod> -- ls /var/run/secrets/kubernetes.io/serviceaccount   # token ca.crt namespace
+k exec <pod> -- cat /var/run/secrets/kubernetes.io/serviceaccount/token
+curl -k https://<cp-ip>:6443/api/v1/namespaces/default/pods -H "Authorization: Bearer $(cat /tmp/token)"
+k get secret <sa-token-secret> -o jsonpath='{.data.token}' | base64 -d   # long-lived Secret token
+```
