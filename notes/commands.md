@@ -921,6 +921,15 @@ k get pods -n <ns> --show-labels ; k get ns --show-labels
 k -n <ns> run t --rm -it --image=busybox --restart=Never --labels=app=x -- wget -qO- -T 2 http://<svc>:<port>
 ```
 
+CRDs ([07-19](07-security/19-custom-resource-definitions.md)):
+
+```bash
+k get crd | grep <group>
+k api-resources --api-group=<group>
+k explain <kind>.spec
+k get <plural> -A
+```
+
 ## 8. Storage
 
 ## 9. Networking
