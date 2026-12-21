@@ -59,3 +59,17 @@ k get <plural> -A
 k get <shortname> <name> -o yaml
 k delete crd <plural>.<group>                    # deletes every object of that kind
 ```
+
+## Custom controllers
+
+Chapter: [07-20](../07-security/20-custom-controllers.md).
+
+```bash
+k get <plural> <name> -o yaml                    # status, conditions, metadata.finalizers
+k describe <plural> <name>                       # events from the controller
+k get deploy -A | grep -i <controller>
+k -n <ns> logs deploy/<controller> --tail=50
+k auth can-i list <plural>.<group> --as system:serviceaccount:<ns>:<sa> -A
+k get lease -n <ns>                              # leader election
+k patch <plural> <name> --type=merge -p '{"metadata":{"finalizers":null}}'   # last resort: skips cleanup
+```
