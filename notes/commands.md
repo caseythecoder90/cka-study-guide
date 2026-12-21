@@ -938,6 +938,14 @@ k -n <ns> logs deploy/<controller> --tail=50
 k auth can-i list <plural>.<group> --as system:serviceaccount:<ns>:<sa> -A
 ```
 
+Operators ([07-21](07-security/21-operator-framework.md)):
+
+```bash
+helm install <rel> <chart> -n <ns> --create-namespace --set crds.enabled=true
+k get crd | grep <group> ; k get pods -n <ns> ; k get <kind> -A
+k get csv -n <ns>                                # OLM
+```
+
 ## 8. Storage
 
 ## 9. Networking

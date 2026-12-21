@@ -1,0 +1,24 @@
+@startuml
+!include ../../../tools/diagrams/cka-theme.puml
+
+rectangle "How it gets installed" <<group>> {
+  rectangle "Helm chart\n<size:11>helm install ... --set crds.enabled=true</size>\n<size:11>most common</size>" as h <<plain>>
+  rectangle "Release manifest\n<size:11>kubectl apply -f <release>.yaml</size>" as m <<plain>>
+  rectangle "OLM (Operator Lifecycle Manager)\n<size:11>Subscription → InstallPlan → ClusterServiceVersion</size>\n<size:11>operatorhub.io, OpenShift</size>" as o <<plain>>
+  h -[hidden]right-> m
+  m -[hidden]right-> o
+}
+
+rectangle "Operator = one package" <<groupGood>> {
+  rectangle "CRDs\n<size:11>EtcdCluster · EtcdBackup · EtcdRestore</size>" as crd <<accent>>
+  rectangle "Controller Deployment\n<size:11>+ ServiceAccount + ClusterRole</size>\n<size:11>encodes the expert's runbook</size>" as ctl <<accent>>
+  crd -[hidden]right-> ctl
+}
+
+rectangle "You then create custom resources\n<size:11>kind: EtcdCluster · size: 3 · version: 3.5</size>\n<size:11>the operator deploys, upgrades, backs up, restores</size>" as cr <<good>>
+
+h --> crd
+m --> crd
+o --> crd
+ctl --> cr : reconciles
+@enduml
