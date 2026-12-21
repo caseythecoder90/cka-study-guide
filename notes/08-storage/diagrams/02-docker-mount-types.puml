@@ -1,0 +1,19 @@
+@startuml
+!include ../../../tools/diagrams/cka-theme.puml
+
+rectangle "Container (writable layer)" <<group>> {
+  rectangle "/var/lib/mysql" as m1 <<accent>>
+  rectangle "/app/config" as m2 <<accent>>
+  rectangle "/tmp/cache" as m3 <<accent>>
+  m1 -[hidden]right-> m2
+  m2 -[hidden]right-> m3
+}
+
+rectangle "Volume\n<size:11>managed by Docker</size>\n<size:11>/var/lib/docker/volumes/<name>/_data</size>\n<size:11>docker volume create / ls / rm</size>" as v <<good>>
+rectangle "Bind mount\n<size:11>any host path you choose</size>\n<size:11>/data/mysql, /home/me/app</size>\n<size:11>Docker doesn't manage it</size>" as b <<plain>>
+rectangle "tmpfs\n<size:11>host memory only</size>\n<size:11>gone when the container stops</size>" as t <<muted>>
+
+m1 --> v
+m2 --> b
+m3 --> t
+@enduml

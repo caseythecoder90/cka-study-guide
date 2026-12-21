@@ -1,0 +1,29 @@
+# Storage commands
+
+Container storage, volumes, PersistentVolumes and claims. Chapters in [`../08-storage/`](../08-storage/).
+
+## Container layers and mounts (Docker)
+
+Chapter: [08-01](../08-storage/01-docker-storage.md).
+
+```bash
+docker image history <image>                 # layers and sizes
+docker system df -v                          # images, writable layers, volumes, build cache
+docker ps -s                                 # SIZE = writable container layer
+docker diff <container>                      # files added/changed/deleted in the writable layer
+docker volume create data_volume
+docker run --mount type=volume,src=data_volume,dst=/var/lib/mysql mysql
+docker run --mount type=bind,src=/data/mysql,dst=/var/lib/mysql mysql      # fails if /data/mysql is missing
+docker run -v /data/mysql:/var/lib/mysql mysql                             # -v: creates the host dir if missing
+docker volume inspect data_volume            # Mountpoint: /var/lib/docker/volumes/data_volume/_data
+docker info | grep -A1 'Storage Driver'
+```
+
+## On a Kubernetes node
+
+```bash
+crictl imagefsinfo                           # where containerd keeps layers, usage
+crictl images
+sudo du -sh /var/lib/containerd /var/lib/kubelet/pods
+k describe node <node> | grep -i pressure    # DiskPressure
+```
