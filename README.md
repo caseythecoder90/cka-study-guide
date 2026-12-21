@@ -18,7 +18,7 @@ The CKA is performance-based: real clusters, a terminal, and a clock. These note
 cka-study-guide/
 ├── README.md
 ├── notes/                         # the study notes, one folder per course section (added as the course goes)
-│   ├── study-plan.md              # schedule: Nov-Dec course, January exam, Kubestronaut roadmap
+│   ├── study-plan.md              # schedule: course Nov-Jan, February exam, Kubestronaut roadmap
 │   ├── ckad-crossover.md          # for CKAD holders: which CKA topics are review vs new
 │   ├── exam-facts.md              # recall sheet: node paths, ports, defaults, version skew, etcd flags
 │   ├── resource-units.md          # CPU millicores and memory units (Mi vs M), with conversions
@@ -79,7 +79,7 @@ Always confirm the current version, duration, and passing score on the official 
 
 ## Status
 
-**Starting November 2026.** Target exam: January 2027. See [`notes/study-plan.md`](notes/study-plan.md).
+**Started November 2026.** Target exam: February 2027 (rescheduled from January). See [`notes/study-plan.md`](notes/study-plan.md).
 
 ## Attribution & license
 

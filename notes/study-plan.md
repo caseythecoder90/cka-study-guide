@@ -1,6 +1,6 @@
 # Study plan
 
-> The schedule for this repo: the course in November and December 2026, the exam in January 2027, then the rest of the Kubestronaut set by April 2027. Tick a section when its notes are merged, not when the videos are watched.
+> The schedule for this repo: the course from November 2026 to January 2027, the exam in February 2027, then the rest of the Kubestronaut set by June 2027. Tick a section when its notes are merged, not when the videos are watched.
 
 ## Kubestronaut roadmap
 
@@ -10,9 +10,9 @@ Kubestronaut needs all five certifications **active at the same time**. Each is 
 |---|---|---|---|
 | CKAD | Hands-on | Done — [ckad-exam-prep](https://github.com/caseythecoder90/ckad-exam-prep) | — |
 | KCNA | Multiple choice | Done — [kcna-study-guide](https://github.com/caseythecoder90/kcna-study-guide) | — |
-| **CKA** | Hands-on | **In progress — this repo** | **January 2027** |
-| CKS | Hands-on | Not started. **Requires a passed CKA** before you can sit it | March 2027 |
-| KCSA | Multiple choice | Not started. Largely a theory subset of CKS — take it right after | April 2027 |
+| **CKA** | Hands-on | **In progress — this repo** | **February 2027** |
+| CKS | Hands-on | Not started. **Requires a passed CKA** before you can sit it | April 2027 |
+| KCSA | Multiple choice | Not started. Largely a theory subset of CKS — take it right after | May 2027 |
 
 Doing CKS before KCSA is deliberate: KCSA's 4C's, threat modelling, Pod Security Standards and supply-chain topics are all covered in more depth by CKS, so KCSA becomes a two-week review instead of a new course.
 
@@ -28,7 +28,7 @@ Fill in the actual pass dates here so the expiry window is visible:
 
 ## Budget
 
-- Course: about 25 h 45 min of video across sections 1-17 (lengths below). With the KodeKloud labs and complete notes for every section, plan on about **3-3.5x** that: roughly **80-90 hours** over 9 weeks, so **9-10 hours a week**.
+- Course: about 25 h 45 min of video across sections 1-17 (lengths below). With the KodeKloud labs and complete notes for every section, plan on about **3-3.5x** that: roughly **80-90 hours**. The first five weeks showed a steadier pace of about **2-2.5 hours of video a week** with labs and notes; the rescheduled plan below uses that.
 - Every section gets complete notes, including the ones that overlap the CKAD, so the repo works for readers who never took the CKAD. Crossover sections (Core Concepts, Application Lifecycle Management, Storage, Helm, Kustomize) still go faster: the material is familiar, the labs are quick, and the CKAD notes are a starting outline to re-verify and expand. See [`ckad-crossover.md`](ckad-crossover.md).
 - New-to-you sections (Cluster Maintenance, Security, Networking, kubeadm install, Troubleshooting) get the extra time.
 - Writing full notes for crossover sections adds hours. If a week runs over, keep the labs on schedule and let the notes trail by a few days. The exam date depends on the labs.
@@ -58,9 +58,11 @@ Fill in the actual pass dates here so the expiry window is visible:
 
 Video length understates the hands-on sections: Cluster Maintenance and Troubleshooting are short videos with long labs, so the schedule gives them full weeks.
 
-## Course schedule — November and December 2026
+## Course schedule — November 2026 to January 2027
 
 Weeks run Monday to Sunday. Section numbers match the course and the note folders (`notes/02-core-concepts/`, ...). Video per week is in brackets; budget about 3x that for labs and notes.
+
+Rescheduled on Dec 21, 2026: Security (section 7) took about three weeks longer than planned, so everything from Storage on moved back by about four weeks, and the exam moved from January to February. Weeks 1-5 keep their original dates as a record.
 
 | Week | Dates | Sections | Crossover | Done |
 |---|---|---|---|---|
@@ -68,24 +70,26 @@ Weeks run Monday to Sunday. Section numbers match the course and the note folder
 | 2 | Nov 9 - Nov 15 | **3 Scheduling**, **4 Logging & Monitoring** (3 h 16 min) | Mostly review. New: static Pods, multiple schedulers, scheduler profiles, PriorityClasses | [x] |
 | 3 | Nov 16 - Nov 22 | **5 Application Lifecycle Management**, **6 Cluster Maintenance** (3 h 08 min) | ALM is review (new: autoscaling as admin). Cluster Maintenance is **new**: drain/cordon, kubeadm upgrade, etcd backup and restore — short videos, long labs | [x] |
 | 4 | Nov 23 - Nov 29 | **7 Security** part 1 — TLS, certificates, Certificates API, kubeconfig (about 2 h) | **New.** Lighter week (Thanksgiving Nov 26) | [x] |
-| 5 | Nov 30 - Dec 6 | **7 Security** part 2 — API groups, RBAC, ServiceAccounts, image security, security contexts, NetworkPolicies, CRDs; **8 Storage** (about 3 h) | RBAC, NetworkPolicies and Storage are review | [ ] |
-| 6 | Dec 7 - Dec 13 | **9 Networking** (3 h 15 min) | **New.** Linux networking, CNI, Pod/Service networking, CoreDNS, Ingress, Gateway API | [ ] |
-| 7 | Dec 14 - Dec 20 | **10 Design and Install**, **11 kubeadm**, **12 Helm**, **13 Kustomize** (3 h 36 min) | kubeadm is **new** — build a real cluster (the [k8s-cluster-hetzner](https://github.com/caseythecoder90/k8s-cluster-hetzner) repo is a ready place to practice). Helm and Kustomize are review | [ ] |
-| 8 | Dec 21 - Dec 27 | **14 Troubleshooting** (1 h 13 min) | **New and 30% of the exam.** Application, control plane, worker node, networking failures. Short video, so the holiday week still fits — do the labs twice | [ ] |
-| 9 | Dec 28 - Jan 3 | **15 Other Topics**, **16 Lightning Labs** | JSONPath partly review. Lightning labs are timed: treat them as a first exam rehearsal | [ ] |
+| 5 | Nov 30 - Dec 20 (ran 3 weeks) | **7 Security** part 2 — API groups, authorization, RBAC, ClusterRoles, ServiceAccounts, image security, security contexts, NetworkPolicies, kubectx/kubens, CRDs, controllers, operators (about 2 h) | RBAC and NetworkPolicies are review; everything around them took longer | [x] |
+| 6 | Dec 21 - Dec 27 | **8 Storage** (1 h 05 min) | Review: volumes, PVs, PVCs, StorageClasses. Holiday week, so a light load | [ ] |
+| 7 | Dec 28 - Jan 3 | **9 Networking** part 1 — Linux networking prerequisites, CNI, Pod networking (about 1 h 45 min) | **New.** Namespaces, bridges, routes, how a CNI plugin wires a Pod | [ ] |
+| 8 | Jan 4 - Jan 10 | **9 Networking** part 2 — Service networking, CoreDNS, Ingress, Gateway API (about 1 h 30 min) | **New** except Ingress. Gateway API is on the current curriculum | [ ] |
+| 9 | Jan 11 - Jan 17 | **10 Design and Install**, **11 kubeadm**, **12 Helm** (2 h 06 min) | kubeadm is **new** — build a real cluster (the [k8s-cluster-hetzner](https://github.com/caseythecoder90/k8s-cluster-hetzner) repo is a ready place to practice). Helm is review | [ ] |
+| 10 | Jan 18 - Jan 24 | **13 Kustomize**, **14 Troubleshooting** videos (2 h 43 min) | Kustomize is review. Troubleshooting is **new and 30% of the exam** | [ ] |
+| 11 | Jan 25 - Jan 31 | **14 Troubleshooting** labs a second time, **15 Other Topics**, **16 Lightning Labs** | Application, control plane, worker node and networking failures until each is routine. Lightning labs are timed: the first exam rehearsal | [ ] |
 
-## Exam prep — January 2027
+## Exam prep — February 2027
 
 | Week | Dates | Plan | Done |
 |---|---|---|---|
-| 10 | Jan 4 - Jan 10 | Course **mock exams** 1-3, timed. Every miss goes into the matching chapter, `exam-facts.md`, or `commands/imperative.md`. Re-run the Troubleshooting and Cluster Maintenance labs | [ ] |
-| 11 | Jan 11 - Jan 17 | **killer.sh session 1** (two sessions come with the exam purchase; each stays open 36 hours). Fix weak spots. Drill: etcd backup/restore, kubeadm upgrade, broken kubelet, broken control-plane static Pod — until each is under 8 minutes | [ ] |
-| 12 | Jan 18 - Jan 24 | **killer.sh session 2**, then **sit the exam** at the end of this week | [ ] |
-| — | Jan 25 - Jan 31 | Buffer. The exam purchase includes one free retake | [ ] |
+| 12 | Feb 1 - Feb 7 | Course **mock exams** 1-3, timed. Every miss goes into the matching chapter, `exam-facts.md`, or `commands/imperative.md`. Re-run the Troubleshooting and Cluster Maintenance labs | [ ] |
+| 13 | Feb 8 - Feb 14 | **killer.sh session 1** (two sessions come with the exam purchase; each stays open 36 hours). Fix weak spots. Drill: etcd backup/restore, kubeadm upgrade, broken kubelet, broken control-plane static Pod — until each is under 8 minutes | [ ] |
+| 14 | Feb 15 - Feb 21 | **killer.sh session 2**, then **sit the exam** at the end of this week | [ ] |
+| — | Feb 22 - Feb 28 | Buffer. The exam purchase includes one free retake | [ ] |
 
 ## Hands-on backlog (own practice cluster)
 
-Optional course material I skipped on purpose, to build myself on my own cluster instead of watching. None of it is started yet, because there is no practice cluster yet. Pick these up once the week-7 kubeadm cluster exists.
+Optional course material I skipped on purpose, to build myself on my own cluster instead of watching. None of it is started yet, because there is no practice cluster yet. Pick these up once the week-9 kubeadm cluster exists.
 
 | Item | From | Plan | Done |
 |---|---|---|---|
@@ -96,8 +100,8 @@ Optional course material I skipped on purpose, to build myself on my own cluster
 
 | Window | Plan |
 |---|---|
-| Feb 1 - Mar 31, 2027 | CKS course and exam. New repo following this pattern (`cks-study-guide`) |
-| April 2027 | KCSA review and exam. Kubestronaut application |
+| Mar 1 - Apr 30, 2027 | CKS course and exam. New repo following this pattern (`cks-study-guide`) |
+| May 2027 | KCSA review and exam. Kubestronaut application |
 
 ## Daily habit during the course
 
