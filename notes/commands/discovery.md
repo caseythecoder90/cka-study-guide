@@ -45,3 +45,17 @@ kubectl run --help
 kubectl rollout undo --help
 kubectl options                                  # global flags
 ```
+
+## Custom resources (CRDs)
+
+Chapter: [07-19](../07-security/19-custom-resource-definitions.md).
+
+```bash
+k get crd                                        # every CRD; grep an add-on's group
+k describe crd <plural>.<group>
+k api-resources --api-group=<group>              # names, short names, scope
+k explain <kind>.spec --recursive                # fields from the CRD schema
+k get <plural> -A
+k get <shortname> <name> -o yaml
+k delete crd <plural>.<group>                    # deletes every object of that kind
+```

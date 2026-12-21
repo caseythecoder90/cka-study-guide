@@ -1,0 +1,16 @@
+@startuml
+!include ../../../tools/diagrams/cka-theme.puml
+left to right direction
+
+rectangle "1. CRD (you or a Helm chart apply it)\n<size:11>flighttickets.flights.com · kind FlightTicket</size>\n<size:11>adds /apis/flights.com/v1/.../flighttickets</size>" as crd <<accent>>
+rectangle "2. Custom resource\n<size:11>kind: FlightTicket · spec: from, to, number</size>\n<size:11>kubectl apply / get ft / delete</size>" as cr <<plain>>
+rectangle "kube-apiserver\n<size:11>validates against the CRD schema</size>\n<size:11>stores the object in etcd</size>" as api <<good>>
+rectangle "3. Custom controller (a Pod)\n<size:11>watches FlightTickets through the API</size>\n<size:11>no controller = stored, nothing happens</size>" as ctl <<accent>>
+rectangle "External system\n<size:11>booking API, DNS provider,</size>\n<size:11>cloud API, certificate authority</size>" as ext <<plain>>
+
+crd --> api : registers new type
+cr --> api
+api --> ctl : watch events
+ctl --> ext : create / delete booking
+ctl --> api : writes status
+@enduml
