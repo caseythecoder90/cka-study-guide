@@ -930,6 +930,14 @@ k explain <kind>.spec
 k get <plural> -A
 ```
 
+Custom controllers ([07-20](07-security/20-custom-controllers.md)):
+
+```bash
+k get <plural> <name> -o yaml                    # status, finalizers
+k -n <ns> logs deploy/<controller> --tail=50
+k auth can-i list <plural>.<group> --as system:serviceaccount:<ns>:<sa> -A
+```
+
 ## 8. Storage
 
 ## 9. Networking

@@ -1,0 +1,20 @@
+@startuml
+!include ../../../tools/diagrams/cka-theme.puml
+left to right direction
+
+rectangle "kube-apiserver\n<size:11>FlightTicket my-ticket</size>\n<size:11>spec: Mumbai → London, 2</size>" as api <<good>>
+
+rectangle "Controller Pod (Deployment + ServiceAccount + RBAC)" <<groupGood>> {
+  rectangle "Informer\n<size:11>list + watch, local cache</size>" as inf <<plain>>
+  rectangle "Work queue\n<size:11>namespace/name keys</size>" as q <<plain>>
+  rectangle "Reconcile(key)\n<size:11>1 read desired: spec</size>\n<size:11>2 observe actual state</size>\n<size:11>3 act on the difference</size>\n<size:11>4 write status</size>" as rec <<accent>>
+}
+rectangle "What it manages\n<size:11>Deployments, Services, Secrets (ownerReferences)</size>\n<size:11>or an external API</size>" as tgt <<plain>>
+
+api --> inf : add / update / delete events
+inf --> q
+q --> rec
+rec --> tgt : create / update / delete
+rec --> api : status, events
+rec --> q : error or wait: requeue
+@enduml
