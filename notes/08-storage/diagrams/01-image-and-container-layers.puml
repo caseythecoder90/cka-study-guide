@@ -1,0 +1,24 @@
+@startuml
+!include ../../../tools/diagrams/cka-theme.puml
+
+rectangle "Per container: read-write" <<groupGood>> {
+  rectangle "Container A: writable layer\n<size:11>its own changes · deleted with docker rm</size>" as ca <<good>>
+  rectangle "Container B: writable layer\n<size:11>its own changes · deleted with docker rm</size>" as cb <<good>>
+  ca -[hidden]right-> cb
+}
+
+rectangle "Image layers under both containers: read-only, stored once" <<group>> {
+  rectangle "Layer 5  ENTRYPOINT (metadata, 0 B)" as l5 <<plain>>
+  rectangle "Layer 4  COPY source code" as l4 <<plain>>
+  rectangle "Layer 3  RUN pip install" as l3 <<plain>>
+  rectangle "Layer 2  RUN apt-get install" as l2 <<plain>>
+  rectangle "Layer 1  FROM ubuntu" as l1 <<plain>>
+  label "Copy-on-write: editing app.py in a container\ncopies it up into that container's writable layer;\nthe image's copy never changes." as lab
+  l5 -[hidden]down-> l4
+  l4 -[hidden]down-> l3
+  l3 -[hidden]down-> l2
+  l2 -[hidden]down-> l1
+  l1 -[hidden]down-> lab
+}
+ca -[hidden]down-> l5
+@enduml

@@ -948,6 +948,18 @@ k get csv -n <ns>                                # OLM
 
 ## 8. Storage
 
+Per-topic detail: [`commands/storage.md`](commands/storage.md).
+
+Container storage ([08-01](08-storage/01-docker-storage.md)):
+
+```bash
+docker run --mount type=volume,src=data_volume,dst=/var/lib/mysql mysql   # volume (by name)
+docker run --mount type=bind,src=/data/mysql,dst=/var/lib/mysql mysql     # bind mount (by path)
+docker info | grep -A1 'Storage Driver'
+crictl imagefsinfo                               # node: containerd layer storage
+sudo du -sh /var/lib/containerd /var/lib/kubelet/pods
+```
+
 ## 9. Networking
 
 ## 10. Design and install a cluster

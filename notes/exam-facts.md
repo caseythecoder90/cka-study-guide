@@ -290,6 +290,15 @@
 | NetworkPolicy gotchas | Ports are the Pod's (targetPort), not the Service's. Egress deny blocks DNS: allow UDP+TCP 53 to `k8s-app=kube-dns` in kube-system. Namespace by name: label `kubernetes.io/metadata.name`. `endPort` for ranges. L3/L4 only: paths are Ingress/Gateway API | [07-17](07-security/17-network-policies.md) |
 | NetworkPolicy default | All Pods can reach all Pods; policies need a CNI that enforces them (Calico, Cilium; not Flannel) | [07-01](07-security/01-kubernetes-security-primitives.md) |
 
+## Storage
+
+| Fact | Value | Chapter |
+|---|---|---|
+| Container filesystem | Read-only image layers (shared) + a writable layer per container (copy-on-write). Docker: kept across stop, deleted on `rm`. Kubernetes: a container restart = new container = writable layer lost | [08-01](08-storage/01-docker-storage.md) |
+| Volume vs bind mount | Volume: by name, Docker-managed at `/var/lib/docker/volumes/<name>/_data`, pre-populated from the image. Bind: any absolute host path, hides the image's files. Kubernetes analogues: PV/PVC and `hostPath`; tmpfs ≈ `emptyDir` (medium: Memory) | [08-01](08-storage/01-docker-storage.md) |
+| Storage drivers | overlay2 (classic default); containerd image store default on new Docker 29+ installs; aufs and legacy overlay removed in 24.0, devicemapper in 25.0. `docker info` shows it | [08-01](08-storage/01-docker-storage.md) |
+| Node storage paths | containerd layers `/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/`; Pod volumes `/var/lib/kubelet/pods/<uid>/volumes/`; `crictl imagefsinfo` | [08-01](08-storage/01-docker-storage.md) |
+
 ## Cluster defaults (kubeadm)
 
 | Fact | Value |
