@@ -14,7 +14,7 @@ The notes follow Mumshad Mannambeth's Udemy course *"Certified Kubernetes Admini
 - Each section folder has its own `diagrams/` subfolder alongside the notes. Diagrams live with the section that references them — **not** in a single global folder.
 - **Diagrams are original PlantUML drawings, never course screenshots.** Each diagram is a `NN-slug.puml` source rendered to `NN-slug.svg` beside it by `tools/diagrams/render.sh`. Lecture screenshots are reference input only — the instructor's slides are not ours to redistribute.
 - `tools/diagrams/` holds the shared PlantUML theme (`cka-theme.puml`) and the render script.
-- `notes/study-plan.md` is the **schedule**: week-by-week course plan for November-December 2026, the January 2027 exam window, and the Kubestronaut roadmap. Tick sections off as they are completed.
+- `notes/study-plan.md` is the **schedule**: week-by-week course plan for November 2026 to January 2027, the February 2027 exam window, and the Kubestronaut roadmap. Tick sections off as they are completed.
 - `notes/ckad-crossover.md` maps every CKA competency to the related CKAD chapters and flags what is new for a CKAD holder. It is a study-pace guide and the source for each chapter's `## Related notes` links.
 - `notes/exam-facts.md` is the **global recall sheet**: paths on a node, ports, default flags, certificate locations, component manifests, version-skew rules. Anything you would otherwise have to hunt for during the exam. Grows with every chapter.
 - `notes/commands.md` is the global single-file command reference; `notes/commands/` holds per-topic command files. **`notes/commands/imperative.md`** is the exam-time reference for imperative one-liners and `--dry-run=client -o yaml` generation, as in the CKAD repo.
