@@ -960,6 +960,14 @@ crictl imagefsinfo                               # node: containerd layer storag
 sudo du -sh /var/lib/containerd /var/lib/kubelet/pods
 ```
 
+Volumes ([08-03](08-storage/03-volumes.md)):
+
+```bash
+k explain pod.spec.volumes.<type>                # emptyDir, hostPath, configMap, secret, nfs, ...
+k replace --force -f pod.yaml                    # volumes can't be edited in place
+k exec <pod> -c <container> -- df -h <mountPath>
+```
+
 CSI drivers ([08-02](08-storage/02-container-storage-interface.md)):
 
 ```bash
