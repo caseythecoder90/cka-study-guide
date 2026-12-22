@@ -1,0 +1,26 @@
+@startuml
+!include ../../../tools/diagrams/cka-theme.puml
+left to right direction
+
+rectangle "kube-apiserver\n<size:11>PVC, PV, VolumeAttachment</size>" as api <<good>>
+
+rectangle "CSI controller Pod\n<size:11>Deployment, one active replica</size>" <<group>> {
+  rectangle "Sidecars\n<size:11>external-provisioner</size>\n<size:11>external-attacher</size>" as side <<plain>>
+  rectangle "Driver: Controller service" as ctl <<accent>>
+}
+
+rectangle "Every node" <<group>> {
+  rectangle "kubelet" as kubelet <<plain>>
+  rectangle "Driver: Node service\n<size:11>DaemonSet Pod</size>" as node <<accent>>
+}
+
+rectangle "Storage system\n<size:11>EBS, Azure Disk, Ceph, ...</size>" as st <<good>>
+rectangle "Volume mounted\n<size:11>into the Pod</size>" as mnt <<good>>
+
+api --> side : watch
+side --> ctl : CreateVolume\nControllerPublishVolume\nDeleteVolume
+ctl --> st : vendor API
+api --> kubelet : Pod scheduled here
+kubelet --> node : NodeStageVolume\nNodePublishVolume
+node --> mnt : format, mount
+@enduml
