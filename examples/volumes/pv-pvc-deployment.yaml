@@ -1,0 +1,55 @@
+# The whole chain: PV -> PVC -> Deployment.
+#   kubectl get pv,pvc                                  # both Bound; the 500Mi claim shows 1Gi
+#   kubectl exec deploy/web -- sh -c 'echo hello > /usr/share/nginx/html/index.html'
+#   kubectl delete pod -l app=web                       # new Pod, same data (on the same node: this is hostPath)
+#   kubectl exec deploy/web -- cat /usr/share/nginx/html/index.html
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: pv-web
+spec:
+  capacity:
+    storage: 1Gi
+  accessModes:
+  - ReadWriteOnce
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: manual
+  hostPath:
+    path: /tmp/web-data
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: myclaim
+spec:
+  accessModes:
+  - ReadWriteOnce
+  storageClassName: manual
+  resources:
+    requests:
+      storage: 500Mi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: web
+  template:
+    metadata:
+      labels:
+        app: web
+    spec:
+      containers:
+      - name: nginx
+        image: nginx:1.27
+        volumeMounts:
+        - name: html
+          mountPath: /usr/share/nginx/html
+      volumes:
+      - name: html
+        persistentVolumeClaim:
+          claimName: myclaim

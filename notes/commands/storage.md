@@ -77,3 +77,16 @@ k explain pv.spec
 k patch pv <pv> -p '{"spec":{"persistentVolumeReclaimPolicy":"Retain"}}'            # before deleting the claim
 k patch pv <pv> --type=json -p '[{"op":"remove","path":"/spec/claimRef"}]'          # Released -> Available
 ```
+
+## PersistentVolumeClaims
+
+Chapter: [08-05](../08-storage/05-persistent-volume-claims.md). No generator: copy the YAML from the docs tutorial.
+
+```bash
+k get pv,pvc -A                                        # Bound? which PV?
+k describe pvc <pvc>                                   # Events (why Pending), Used By (which Pods)
+k get sc                                               # default class, does the named class exist
+k explain pvc.spec
+k patch pvc <pvc> -p '{"spec":{"resources":{"requests":{"storage":"2Gi"}}}}'   # grow only
+k replace --force -f pvc.yaml                          # fix a wrong claim (spec is immutable)
+```

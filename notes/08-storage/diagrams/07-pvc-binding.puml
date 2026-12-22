@@ -1,0 +1,19 @@
+@startuml
+!include ../../../tools/diagrams/cka-theme.puml
+left to right direction
+
+rectangle "PVC myclaim\n<size:11>storage: 500Mi</size>\n<size:11>accessModes: ReadWriteOnce</size>\n<size:11>storageClassName: manual</size>" as pvc <<accent>>
+
+rectangle "PersistentVolumes" <<group>> {
+  rectangle "pv-a: 100Mi, RWO, manual\n<size:11>too small</size>" as a <<bad>>
+  rectangle "pv-b: 1Gi, RWO, fast\n<size:11>different class</size>" as b <<bad>>
+  rectangle "pv-c: 1Gi, ROX, manual\n<size:11>doesn't offer ReadWriteOnce</size>" as c <<bad>>
+  rectangle "pv-d: 10Gi, RWO, manual\n<size:11>matches, but larger than pv-e</size>" as d <<plain>>
+  rectangle "pv-e: 1Gi, RWO, manual\n<size:11>smallest match: bound, all 1Gi</size>" as e <<good>>
+  a -[hidden]right-> b
+  b -[hidden]right-> c
+  c -[hidden]right-> d
+  d -[hidden]right-> e
+}
+pvc --> e : binds
+@enduml
