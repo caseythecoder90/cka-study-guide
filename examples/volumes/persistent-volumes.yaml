@@ -1,0 +1,34 @@
+# Two PersistentVolumes for a practice cluster. PVs are cluster-scoped: no namespace.
+#   kubectl get pv        # both Available until a claim binds
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: pv-vol1
+  labels:
+    type: hostpath
+spec:
+  capacity:
+    storage: 1Gi
+  accessModes:
+  - ReadWriteOnce
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: manual
+  hostPath:
+    path: /tmp/data
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: pv-nfs
+spec:
+  capacity:
+    storage: 5Gi
+  accessModes:
+  - ReadWriteMany
+  - ReadOnlyMany
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: manual
+  mountOptions: ["nfsvers=4.1"]
+  nfs:
+    server: nfs.example.com
+    path: /exports/data

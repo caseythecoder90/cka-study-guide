@@ -64,3 +64,16 @@ k replace --force -f pod.yaml                          # change volumes on an ex
 k describe pod <pod>                                   # Mounts, Volumes, FailedMount events
 k exec <pod> -c <container> -- df -h <mountPath>
 ```
+
+## PersistentVolumes
+
+Chapter: [08-04](../08-storage/04-persistent-volumes.md). No generator: copy the YAML from the docs tutorial.
+
+```bash
+k get pv                                               # cluster-scoped: no -n
+k get pv --sort-by=.spec.capacity.storage
+k describe pv <pv>                                     # Source, Claim, Message
+k explain pv.spec
+k patch pv <pv> -p '{"spec":{"persistentVolumeReclaimPolicy":"Retain"}}'            # before deleting the claim
+k patch pv <pv> --type=json -p '[{"op":"remove","path":"/spec/claimRef"}]'          # Released -> Available
+```
