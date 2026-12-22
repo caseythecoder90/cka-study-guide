@@ -297,6 +297,10 @@
 | Container filesystem | Read-only image layers (shared) + a writable layer per container (copy-on-write). Docker: kept across stop, deleted on `rm`. Kubernetes: a container restart = new container = writable layer lost | [08-01](08-storage/01-docker-storage.md) |
 | Volume vs bind mount | Volume: by name, Docker-managed at `/var/lib/docker/volumes/<name>/_data`, pre-populated from the image. Bind: any absolute host path, hides the image's files. Kubernetes analogues: PV/PVC and `hostPath`; tmpfs ≈ `emptyDir` (medium: Memory) | [08-01](08-storage/01-docker-storage.md) |
 | Storage drivers | overlay2 (classic default); containerd image store default on new Docker 29+ installs; aufs and legacy overlay removed in 24.0, devicemapper in 25.0. `docker info` shows it | [08-01](08-storage/01-docker-storage.md) |
+| Storage driver vs volume driver | Storage driver: a container's layers. Volume driver: volumes outside it (`local` by default). Kubernetes equivalent of a volume driver: a CSI driver | [08-01](08-storage/01-docker-storage.md) |
+| Extension interfaces | CRI: kubelet → runtime (`/run/containerd/containerd.sock`) · CNI: runtime → network plugin (`/etc/cni/net.d`, `/opt/cni/bin`) · CSI: sidecars and kubelet → storage driver (`/var/lib/kubelet/plugins`) | [08-02](08-storage/02-container-storage-interface.md) |
+| CSI driver parts | Controller Deployment (create, attach) + node DaemonSet (mount). `CreateVolume` → `ControllerPublishVolume` (attach) → `NodeStageVolume` → `NodePublishVolume` (mount) | [08-02](08-storage/02-container-storage-interface.md) |
+| Volume failures | PVC `Pending` → StorageClass provisioner or `WaitForFirstConsumer` · `FailedAttachVolume` → `k get volumeattachments` · `FailedMount` → driver's DaemonSet Pod on that node | [08-02](08-storage/02-container-storage-interface.md) |
 | Node storage paths | containerd layers `/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/`; Pod volumes `/var/lib/kubelet/pods/<uid>/volumes/`; `crictl imagefsinfo` | [08-01](08-storage/01-docker-storage.md) |
 
 ## Cluster defaults (kubeadm)

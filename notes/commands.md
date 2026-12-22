@@ -960,6 +960,15 @@ crictl imagefsinfo                               # node: containerd layer storag
 sudo du -sh /var/lib/containerd /var/lib/kubelet/pods
 ```
 
+CSI drivers ([08-02](08-storage/02-container-storage-interface.md)):
+
+```bash
+k get csidrivers ; k get csinodes                # installed; registered per node
+k get volumeattachments                          # PV attached to which node
+k get sc                                         # PROVISIONER = driver name
+k describe pvc <pvc>                             # why it is Pending
+```
+
 ## 9. Networking
 
 ## 10. Design and install a cluster

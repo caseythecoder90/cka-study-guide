@@ -27,3 +27,26 @@ crictl images
 sudo du -sh /var/lib/containerd /var/lib/kubelet/pods
 k describe node <node> | grep -i pressure    # DiskPressure
 ```
+
+## Volume drivers (Docker)
+
+```bash
+docker volume ls                             # DRIVER column
+docker volume create --driver local --opt type=nfs --opt o=addr=<ip>,rw --opt device=:/<path> nfs-vol
+docker run --mount type=volume,volume-driver=<plugin>,src=<vol>,dst=<path> <image>   # --volume-driver only works with -v
+```
+
+## CSI drivers
+
+Chapter: [08-02](../08-storage/02-container-storage-interface.md).
+
+```bash
+k get csidrivers                             # installed drivers
+k get csinodes                               # how many are registered per node
+k get csinode <node> -o jsonpath='{.spec.drivers[*].name}'
+k get volumeattachments                      # which PV is attached to which node
+k get sc                                     # PROVISIONER = driver name
+k get pods -A | grep -i csi
+k describe pvc <pvc>                         # why it is Pending
+ls /var/lib/kubelet/plugins/ /var/lib/kubelet/plugins_registry/   # on a node
+```

@@ -1,6 +1,6 @@
 # 01 — Container Storage (Docker)
 
-Kubernetes storage (volumes, PersistentVolumes, CSI) exists to fix one property of containers: **a container's own filesystem is thrown away with the container.** This chapter shows why, using Docker because the course does; section 5 maps it onto a Kubernetes node, where containerd does the same job.
+Kubernetes storage (volumes, PersistentVolumes, CSI) exists to fix one property of containers: **a container's own filesystem is thrown away with the container.** This chapter shows why, using Docker because the course does; section 6 maps it onto a Kubernetes node, where containerd does the same job.
 
 Two separate mechanisms:
 - **Storage driver**: builds the container's filesystem out of image layers plus a writable layer.
@@ -31,8 +31,6 @@ docker diff <container>               # A/C/D: files added, changed, deleted in 
 
 ![The container's /var/lib/mysql is backed by a volume, managed by Docker at /var/lib/docker/volumes/name/_data and handled with docker volume create, ls and rm. Its /app/config is backed by a bind mount: any host path you choose, such as /data/mysql or /home/me/app, which Docker doesn't manage. Its /tmp/cache is backed by tmpfs: host memory only, gone when the container stops](./diagrams/02-docker-mount-types.svg)
 
-Your understanding is right; the full difference:
-
 | | **Volume** | **Bind mount** | **tmpfs** |
 |---|---|---|---|
 | Where the data lives | Docker's own directory: `/var/lib/docker/volumes/<name>/_data` | **Any host path you name** | Host RAM |
@@ -41,7 +39,7 @@ Your understanding is right; the full difference:
 | If it doesn't exist | Created automatically, empty | `-v` creates an empty dir (owned by root); `--mount` fails with `bind source path does not exist` | — |
 | Pre-populated from the image | Yes: an empty volume gets the image's files at that path | No: the host directory **hides** what the image had there | No |
 | Survives `docker rm` | Yes, until `docker volume rm` | Yes (it's the host's files) | No |
-| Remote / cloud storage | Yes, through volume drivers (next chapter) | No: only this host | No |
+| Remote / cloud storage | Yes, through volume drivers (section 4) | No: only this host | No |
 | Typical use | Database data, anything the app owns | Config files, source code in development, host files like `/var/run/docker.sock` | Secrets or scratch data that must never touch disk |
 
 ```bash
@@ -80,7 +78,32 @@ The storage driver (or, on newer installs, containerd **snapshotter**) implement
 docker info | grep -A1 'Storage Driver'    # e.g. Storage Driver: overlay2 / Backing Filesystem: extfs
 ```
 
-## 4. Where it all lives on the host
+## 4. Volume drivers
+
+A **volume driver** creates and mounts volumes. It's a different thing from the storage driver:
+
+| | Storage driver | Volume driver |
+|---|---|---|
+| Manages | The container's own filesystem: image layers + writable layer | Volumes, which live outside it |
+| Data lives as long as | The container | The volume |
+| Chosen | Once per host, in the daemon's configuration | Per volume |
+| Examples | overlay2, containerd snapshotters | `local`, NFS through `local`, vendor plugins |
+
+The default driver is **`local`**: a directory under `/var/lib/docker/volumes/`. It can also mount NFS. Other drivers are plugins that put the volume on a storage system or in the cloud, so the data outlives the host.
+
+```bash
+docker volume create --driver local \
+  --opt type=nfs --opt o=addr=10.0.0.10,rw --opt device=:/exports/mysql nfs-vol
+docker run --mount type=volume,src=nfs-vol,dst=/var/lib/mysql mysql
+
+docker run --mount type=volume,volume-driver=<plugin>,src=ebs-vol,dst=/var/lib/mysql mysql   # driver set in --mount
+docker volume ls                          # DRIVER column
+docker info | grep -A1 'Plugins'          # installed volume drivers
+```
+
+Kubernetes doesn't use Docker volume drivers. Its equivalent is a **CSI driver** ([02](02-container-storage-interface.md)).
+
+## 5. Where it all lives on the host
 
 | Path | What |
 |---|---|
@@ -90,7 +113,7 @@ docker info | grep -A1 'Storage Driver'    # e.g. Storage Driver: overlay2 / Bac
 | `/var/lib/docker/image/` | Image metadata |
 | `/var/lib/containerd/` | Layers when Docker uses the containerd image store, **and on Kubernetes nodes** |
 
-## 5. The same ideas on a Kubernetes node
+## 6. The same ideas on a Kubernetes node
 
 Kubernetes nodes run containerd, not Docker ([02-02](../02-core-concepts/02-docker-vs-containerd.md)). The layering is identical; the lifetimes matter more, because the kubelet replaces containers on its own:
 
@@ -99,7 +122,7 @@ Kubernetes nodes run containerd, not Docker ([02-02](../02-core-concepts/02-dock
 | Writable container layer | Same, per container, under `/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/`. **Lost every time the container restarts** (crash, liveness probe failure, OOM kill), even though the Pod stays |
 | tmpfs / scratch | `emptyDir` (lives as long as the **Pod**; `medium: Memory` for RAM) |
 | Bind mount | `hostPath` (a node directory; ties the Pod to that node's data) |
-| Volume with a driver | PersistentVolume + PersistentVolumeClaim through a CSI driver (next chapters) |
+| Volume with a driver | PersistentVolume + PersistentVolumeClaim through a CSI driver ([02](02-container-storage-interface.md)) |
 | `/var/lib/docker/volumes/` | `/var/lib/kubelet/pods/<pod-uid>/volumes/` |
 
 ```bash
@@ -110,7 +133,7 @@ sudo du -sh /var/lib/containerd /var/lib/kubelet/pods    # what fills the node's
 
 A node short on disk (image layers, logs, emptyDirs) gets the `DiskPressure` condition and the kubelet starts evicting Pods and deleting unused images: one reason to keep data off container layers.
 
-## 6. Corrections to the slides
+## 7. Corrections to the slides
 
 | Slide or lecture | Correct |
 |---|---|
@@ -118,6 +141,8 @@ A node short on disk (image layers, logs, emptyDirs) gets the `DiskPressure` con
 | `/var/lib/docker/aufs` and AUFS as the example driver | AUFS was removed in Docker Engine 24.0. Current: `overlay2`, or the containerd image store (default on new 29.0+ installs) |
 | Storage drivers list: AUFS, Device Mapper, Overlay | All three removed (24.0 / 25.0). Supported: overlay2, fuse-overlayfs, btrfs, zfs, vfs, containerd snapshotters |
 | `docker build Dockerfile -t mmumshad/my-custom-app` | The argument is the build context, not the file: `docker build -t mmumshad/my-custom-app .` (add `-f Dockerfile2` for another file name) |
+| `docker run --volume-driver rexray/ebs --mount src=ebs-vol,...` | `--volume-driver` only applies to `-v`. With `--mount`, put it inside: `--mount type=volume,volume-driver=rexray/ebs,src=ebs-vol,dst=...`. Otherwise a new volume is created with `local` |
+| REX-Ray, Convoy, Flocker as volume drivers | Old projects: REX-Ray's README still describes CSI 1.0 (2018) as upcoming, and Kubernetes removed its `flocker` volume type in 1.25. On Kubernetes, use the vendor's CSI driver |
 | Only `-v` shown for mounts | `--mount type=volume\|bind\|tmpfs,...` is the recommended form: explicit and doesn't silently create missing host paths |
 
 ---
