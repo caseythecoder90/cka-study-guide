@@ -44,7 +44,7 @@
 
 | Competency | Related CKAD chapters | Status | CKA chapter |
 |---|---|---|---|
-| StorageClasses and dynamic provisioning | [Storage classes](https://github.com/caseythecoder90/ckad-exam-prep/blob/main/notes/08-state-persistance/05-storage-classes.md) | Review | |
+| StorageClasses and dynamic provisioning | [Storage classes](https://github.com/caseythecoder90/ckad-exam-prep/blob/main/notes/08-state-persistance/05-storage-classes.md) | Review | [08-06](08-storage/06-storage-classes.md) |
 | Volume types, access modes, reclaim policies | [Volumes](https://github.com/caseythecoder90/ckad-exam-prep/blob/main/notes/08-state-persistance/03-kubernetes-volumes.md) · [PV and PVC](https://github.com/caseythecoder90/ckad-exam-prep/blob/main/notes/08-state-persistance/04-persistent-volumes-and-claims.md) | Review | [08-01](08-storage/01-docker-storage.md) (container storage) · [08-03](08-storage/03-volumes.md) (volume types) · [08-04](08-storage/04-persistent-volumes.md) (access modes, reclaim policies) |
 | Manage PVs and PVCs | [PV/PVC speed run](https://github.com/caseythecoder90/ckad-exam-prep/blob/main/notes/08-state-persistance/08-pv-pvc-speed-run.md) | Review | [08-04](08-storage/04-persistent-volumes.md) (PVs) · [08-05](08-storage/05-persistent-volume-claims.md) (PVCs) |
 

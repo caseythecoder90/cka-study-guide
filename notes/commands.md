@@ -984,6 +984,13 @@ k describe pvc <pvc>                             # why Pending; Used By
 k patch pvc <pvc> -p '{"spec":{"resources":{"requests":{"storage":"2Gi"}}}}'   # grow only
 ```
 
+StorageClasses ([08-06](08-storage/06-storage-classes.md)):
+
+```bash
+k get sc
+k annotate sc <sc> storageclass.kubernetes.io/is-default-class=true --overwrite
+```
+
 CSI drivers ([08-02](08-storage/02-container-storage-interface.md)):
 
 ```bash

@@ -90,3 +90,16 @@ k explain pvc.spec
 k patch pvc <pvc> -p '{"spec":{"resources":{"requests":{"storage":"2Gi"}}}}'   # grow only
 k replace --force -f pvc.yaml                          # fix a wrong claim (spec is immutable)
 ```
+
+## StorageClasses
+
+Chapter: [08-06](../08-storage/06-storage-classes.md). No generator: copy the YAML from the docs.
+
+```bash
+k get sc                                               # (default), PROVISIONER, VOLUMEBINDINGMODE
+k annotate sc <sc> storageclass.kubernetes.io/is-default-class=true --overwrite    # make default
+k annotate sc <old> storageclass.kubernetes.io/is-default-class=false --overwrite  # unset the old one
+k patch sc <sc> -p '{"allowVolumeExpansion":true}'
+k get csidrivers                                       # is the provisioner installed?
+k explain sc
+```

@@ -78,6 +78,7 @@ k set serviceaccount deploy/web build-bot            # no run/create flag for a 
 k create secret docker-registry regcred --docker-server=<reg> --docker-username=<u> --docker-password=<p> $do
 # imagePullSecrets has no flag: add spec.imagePullSecrets to $do output, or patch the ServiceAccount
 # volumes have no flag: add volumes (Pod) and volumeMounts (container) to $do output (k explain pod.spec.volumes.<type>)
+# StorageClass has no generator: copy from kubernetes.io "Storage Classes"
 # PersistentVolume and PersistentVolumeClaim have no generator: copy from kubernetes.io "Configure a Pod to Use a PersistentVolume for Storage"
 # securityContext has no flag: add it to $do output (k explain pod.spec.containers.securityContext)
 # NetworkPolicy has no generator: copy from kubernetes.io "Network Policies" and edit

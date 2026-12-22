@@ -1,0 +1,24 @@
+@startuml
+!include ../../../tools/diagrams/cka-theme.puml
+
+rectangle "Static: the administrator prepares each volume" <<group>> {
+  rectangle "1. Create the disk\n<size:11>cloud console, NFS server</size>" as s1 <<plain>>
+  rectangle "2. Write a PV pointing at it" as s2 <<plain>>
+  rectangle "3. Developer creates a PVC" as s3 <<accent>>
+  rectangle "4. Bound to an existing PV\n<size:11>none matches: Pending</size>" as s4 <<good>>
+  s1 --> s2
+  s2 --> s3
+  s3 --> s4
+}
+
+rectangle "Dynamic: the administrator writes one StorageClass" <<groupGood>> {
+  rectangle "1. StorageClass, once\n<size:11>provisioner + parameters</size>" as d1 <<plain>>
+  rectangle "2. Developer creates a PVC\n<size:11>storageClassName: fast</size>" as d2 <<accent>>
+  rectangle "3. Provisioner creates the disk\n<size:11>and the PV</size>" as d3 <<plain>>
+  rectangle "4. Bound to its own new PV" as d4 <<good>>
+  d1 --> d2
+  d2 --> d3
+  d3 --> d4
+}
+s1 -[hidden]right-> d1
+@enduml
