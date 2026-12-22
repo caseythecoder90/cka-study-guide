@@ -968,6 +968,14 @@ k replace --force -f pod.yaml                    # volumes can't be edited in pl
 k exec <pod> -c <container> -- df -h <mountPath>
 ```
 
+PersistentVolumes ([08-04](08-storage/04-persistent-volumes.md)):
+
+```bash
+k get pv ; k describe pv <pv>
+k patch pv <pv> -p '{"spec":{"persistentVolumeReclaimPolicy":"Retain"}}'
+k patch pv <pv> --type=json -p '[{"op":"remove","path":"/spec/claimRef"}]'   # reuse a Released PV
+```
+
 CSI drivers ([08-02](08-storage/02-container-storage-interface.md)):
 
 ```bash

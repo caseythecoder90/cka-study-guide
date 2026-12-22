@@ -1,0 +1,19 @@
+@startuml
+!include ../../../tools/diagrams/cka-theme.puml
+left to right direction
+
+rectangle "Namespace: the developer's side" <<group>> {
+  rectangle "Pod\n<size:11>claimName: mysql-pvc</size>" as pod <<plain>>
+  rectangle "PersistentVolumeClaim\n<size:11>needs 1Gi, ReadWriteOnce</size>" as pvc <<accent>>
+}
+rectangle "Cluster-scoped: the administrator's side" <<group>> {
+  rectangle "PersistentVolume pv-vol1\n<size:11>1Gi, RWO, Retain</size>" as pv <<good>>
+  rectangle "PersistentVolume pv-vol2\n<size:11>10Gi, RWX, Available</size>" as pv2 <<plain>>
+}
+rectangle "Real storage\n<size:11>NFS export, cloud disk, node directory</size>" as st <<muted>>
+
+pod --> pvc : uses
+pvc --> pv : bound 1:1
+pv --> st : points at
+pv2 --> st
+@enduml

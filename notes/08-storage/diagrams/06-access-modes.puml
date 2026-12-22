@@ -1,0 +1,27 @@
+@startuml
+!include ../../../tools/diagrams/cka-theme.puml
+
+rectangle "ReadWriteOnce (RWO)\n<size:11>one NODE, read-write</size>" <<group>> {
+  rectangle "Node 1\n<size:11>Pod A: rw · Pod B: rw</size>" as a1 <<good>>
+  rectangle "Node 2\n<size:11>Pod C: can't attach</size>" as a2 <<bad>>
+  a1 -[hidden]down-> a2
+}
+rectangle "ReadWriteOncePod (RWOP)\n<size:11>one POD, read-write</size>" <<group>> {
+  rectangle "Node 1\n<size:11>Pod A: rw · Pod B: Pending</size>" as d1 <<good>>
+  rectangle "Node 2\n<size:11>Pod C: Pending</size>" as d2 <<bad>>
+  d1 -[hidden]down-> d2
+}
+rectangle "ReadOnlyMany (ROX)\n<size:11>many nodes, read-only</size>" <<group>> {
+  rectangle "Node 1\n<size:11>Pod A: read</size>" as b1 <<good>>
+  rectangle "Node 2\n<size:11>Pod C: read</size>" as b2 <<good>>
+  b1 -[hidden]down-> b2
+}
+rectangle "ReadWriteMany (RWX)\n<size:11>many nodes, read-write</size>" <<group>> {
+  rectangle "Node 1\n<size:11>Pod A: rw</size>" as c1 <<good>>
+  rectangle "Node 2\n<size:11>Pod C: rw</size>" as c2 <<good>>
+  c1 -[hidden]down-> c2
+}
+a1 -[hidden]right-> d1
+d1 -[hidden]right-> b1
+b1 -[hidden]right-> c1
+@enduml
