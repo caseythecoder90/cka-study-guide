@@ -50,3 +50,17 @@ k get pods -A | grep -i csi
 k describe pvc <pvc>                         # why it is Pending
 ls /var/lib/kubelet/plugins/ /var/lib/kubelet/plugins_registry/   # on a node
 ```
+
+## Volumes in a Pod
+
+Chapter: [08-03](../08-storage/03-volumes.md). Manifests: [`examples/volumes/`](../../examples/volumes/).
+
+```bash
+k explain pod.spec.volumes                             # all types
+k explain pod.spec.volumes.hostPath                    # one type's fields
+k explain pod.spec.containers.volumeMounts
+k run web --image=busybox:1.36 $do -- sleep 3600 > pod.yaml   # then add volumes + volumeMounts
+k replace --force -f pod.yaml                          # change volumes on an existing Pod
+k describe pod <pod>                                   # Mounts, Volumes, FailedMount events
+k exec <pod> -c <container> -- df -h <mountPath>
+```

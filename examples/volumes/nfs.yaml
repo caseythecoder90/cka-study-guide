@@ -1,0 +1,18 @@
+# Needs a reachable NFS export, and the NFS client package on every node (nfs-common on Debian/Ubuntu).
+apiVersion: v1
+kind: Pod
+metadata:
+  name: nfs-client
+spec:
+  containers:
+  - name: app
+    image: busybox:1.36
+    command: ["sleep", "3600"]
+    volumeMounts:
+    - name: share
+      mountPath: /mnt/share
+  volumes:
+  - name: share
+    nfs:
+      server: nfs.example.com
+      path: /exports/data

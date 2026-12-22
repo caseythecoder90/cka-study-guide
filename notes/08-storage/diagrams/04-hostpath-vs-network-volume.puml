@@ -1,0 +1,23 @@
+@startuml
+!include ../../../tools/diagrams/cka-theme.puml
+
+rectangle "hostPath: /data" <<groupBad>> {
+  rectangle "Node 1\n<size:11>web-a writes number.out</size>" as n1 <<plain>>
+  rectangle "Node 2\n<size:11>web-b sees an empty /data</size>" as n2 <<plain>>
+  rectangle "/data on node 1\n<size:11>number.out: 56</size>" as d1 <<bad>>
+  rectangle "/data on node 2\n<size:11>a different directory</size>" as d2 <<bad>>
+  n1 --> d1
+  n2 --> d2
+  n1 -[hidden]right-> n2
+  d1 -[hidden]right-> d2
+}
+
+rectangle "nfs, or a PVC on shared storage" <<groupGood>> {
+  rectangle "Node 1\n<size:11>web-a writes number.out</size>" as m1 <<plain>>
+  rectangle "Node 2\n<size:11>web-b reads number.out</size>" as m2 <<plain>>
+  rectangle "One export on the storage server\n<size:11>number.out: 56</size>" as s <<good>>
+  m1 --> s
+  m2 --> s
+  m1 -[hidden]right-> m2
+}
+@enduml

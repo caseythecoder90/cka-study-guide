@@ -1,0 +1,22 @@
+# Writes one random number to /data on the node, then completes.
+#   kubectl get pod random-number-generator -o wide     # which node?
+#   on that node: cat /data/number.out
+apiVersion: v1
+kind: Pod
+metadata:
+  name: random-number-generator
+spec:
+  restartPolicy: Never
+  containers:
+  - name: alpine
+    image: alpine:3.20
+    command: ["/bin/sh", "-c"]
+    args: ["shuf -i 0-100 -n 1 >> /opt/number.out"]
+    volumeMounts:
+    - name: data-volume
+      mountPath: /opt
+  volumes:
+  - name: data-volume
+    hostPath:
+      path: /data
+      type: DirectoryOrCreate
