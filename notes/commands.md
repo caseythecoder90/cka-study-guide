@@ -976,6 +976,14 @@ k patch pv <pv> -p '{"spec":{"persistentVolumeReclaimPolicy":"Retain"}}'
 k patch pv <pv> --type=json -p '[{"op":"remove","path":"/spec/claimRef"}]'   # reuse a Released PV
 ```
 
+PersistentVolumeClaims ([08-05](08-storage/05-persistent-volume-claims.md)):
+
+```bash
+k get pv,pvc -A
+k describe pvc <pvc>                             # why Pending; Used By
+k patch pvc <pvc> -p '{"spec":{"resources":{"requests":{"storage":"2Gi"}}}}'   # grow only
+```
+
 CSI drivers ([08-02](08-storage/02-container-storage-interface.md)):
 
 ```bash
