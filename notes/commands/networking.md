@@ -65,3 +65,16 @@ iptables -t nat -L -n                          # NAT rules (look, don't flush)
 iptables -t nat -A POSTROUTING -s 192.168.15.0/24 ! -o v-net-0 -j MASQUERADE                      # out
 iptables -t nat -A PREROUTING -p tcp --dport 8080 -j DNAT --to-destination 192.168.15.2:80        # in
 ```
+
+## Docker networks, and looking inside a container
+
+Chapter: [09-05](../09-networking/05-docker-networking.md).
+
+```bash
+docker network ls ; ip -br addr show docker0
+docker run -d -p 8080:80 nginx:alpine          # published to everyone; -p 127.0.0.1:8080:80 = this host only
+docker network create appnet                   # containers on it find each other by name
+iptables -t nat -S DOCKER                      # the DNAT rules behind -p
+PID=$(docker inspect -f '{{.State.Pid}}' <container>)      # Kubernetes node: crictl inspect <id> | grep '"pid"'
+nsenter -t $PID -n ip addr                     # the container's network, with the host's tools
+```

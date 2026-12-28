@@ -332,6 +332,8 @@
 | Corefile | `zone:port { plugins }`. `kubernetes` = cluster names, `forward` = everything else, `fallthrough` = pass on unknown names. Line order doesn't matter. Extra domain: second block with `forward . <ip>` | [09-03](09-networking/03-coredns-basics.md) |
 | Pod network pieces | One network namespace per Pod · veth pair (`eth0` in the Pod, `veth...` on the node) · bridge `cni0` (Flannel). Pod namespaces: `ip netns`, `cni-<uuid>` | [09-04](09-networking/04-network-namespaces.md) |
 | NAT | SNAT/MASQUERADE changes the source, going out (`POSTROUTING`). DNAT changes the destination, coming in (`PREROUTING`): NodePort, `docker -p`, port forwarding | [09-04](09-networking/04-network-namespaces.md) |
+| Look inside a container's network | On the node: `crictl inspect <id>` for the pid, then `nsenter -t <pid> -n ip addr`. `eth0@if7` = its other end is the node's interface number 7 | [09-05](09-networking/05-docker-networking.md) |
+| Host network | `hostNetwork: true` = no namespace of its own, uses the node's ports: one Pod per port per node | [09-05](09-networking/05-docker-networking.md) |
 
 ## Cluster defaults (kubeadm)
 

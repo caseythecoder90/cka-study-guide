@@ -33,7 +33,7 @@
 
 | Competency | Related CKAD chapters | Status | CKA chapter |
 |---|---|---|---|
-| Connectivity between Pods | — | **New** — Linux namespaces, bridges, CNI, Pod networking model | [09-01](09-networking/01-switching-and-routing.md) (Linux routing) · [09-04](09-networking/04-network-namespaces.md) (namespaces, bridges, NAT) |
+| Connectivity between Pods | — | **New** — Linux namespaces, bridges, CNI, Pod networking model | [09-01](09-networking/01-switching-and-routing.md) (Linux routing) · [09-04](09-networking/04-network-namespaces.md) (namespaces, bridges, NAT) · [09-05](09-networking/05-docker-networking.md) (container networks) |
 | Network Policies | [Network policies](https://github.com/caseythecoder90/ckad-exam-prep/blob/main/notes/07-services-and-networking/01-network-policies.md) · [Selectors and rules](https://github.com/caseythecoder90/ckad-exam-prep/blob/main/notes/07-services-and-networking/02-network-policy-selectors-and-rules.md) | Review | [07-17](07-security/17-network-policies.md) |
 | ClusterIP, NodePort, LoadBalancer and endpoints | [NodePort](https://github.com/caseythecoder90/ckad-exam-prep/blob/main/notes/01-core-concepts/08-services-nodeport.md) · [ClusterIP](https://github.com/caseythecoder90/ckad-exam-prep/blob/main/notes/01-core-concepts/09-services-clusterip.md) | Review — add kube-proxy modes and Service CIDR | [02-09](02-core-concepts/09-kube-proxy.md) (kube-proxy) · [02-14](02-core-concepts/14-services.md) (NodePort, EndpointSlices, ExternalName) · [02-15](02-core-concepts/15-services-clusterip.md) (ClusterIP) · [02-16](02-core-concepts/16-services-loadbalancer.md) (LoadBalancer) |
 | Gateway API for ingress traffic | — (KCNA has the theory) | **New** hands-on | |
