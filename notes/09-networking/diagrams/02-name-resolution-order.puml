@@ -1,0 +1,22 @@
+@startuml
+!include ../../../tools/diagrams/cka-theme.puml
+left to right direction
+
+rectangle "Application\n<size:11>ping web</size>" as app <<plain>>
+
+rectangle "On the host" <<group>> {
+  rectangle "/etc/nsswitch.conf\n<size:11>hosts: files dns</size>" as nss <<accent>>
+  rectangle "1. files: /etc/hosts\n<size:11>found: stop here</size>" as hosts <<good>>
+  rectangle "2. dns: /etc/resolv.conf\n<size:11>nameserver 192.168.1.100</size>\n<size:11>search mycompany.com</size>" as res <<plain>>
+  hosts -[hidden]right-> res
+}
+
+rectangle "DNS server 192.168.1.100\n<size:11>asked for web.mycompany.com</size>\n<size:11>answers its own names, or from cache</size>" as dns <<good>>
+rectangle "Upstream DNS, e.g. 8.8.8.8\n<size:11>for every other name</size>" as up <<muted>>
+
+app --> nss
+nss --> hosts
+nss --> res : not in hosts
+res --> dns : port 53
+dns --> up : forward
+@enduml

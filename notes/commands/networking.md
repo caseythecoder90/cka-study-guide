@@ -24,3 +24,17 @@ sysctl net.ipv4.ip_forward                     # must be 1 on a node
 echo 'net.ipv4.ip_forward = 1' | sudo tee /etc/sysctl.d/k8s.conf
 sudo sysctl --system                           # apply, and keep after a reboot
 ```
+
+## Name resolution
+
+Chapter: [09-02](../09-networking/02-dns-basics.md).
+
+```bash
+cat /etc/hosts /etc/resolv.conf ; grep hosts: /etc/nsswitch.conf
+getent hosts <name>                            # like an application: /etc/hosts included
+nslookup <name> [<server>]                     # DNS only
+dig +short <name> ; dig +search <short-name>
+k run t --rm -it --image=busybox:1.36 --restart=Never -- nslookup web.dev.svc.cluster.local
+k exec <pod> -- cat /etc/resolv.conf           # nameserver, search, ndots
+k get svc -n kube-system kube-dns              # the address Pods use for DNS
+```
