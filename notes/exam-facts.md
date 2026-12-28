@@ -323,6 +323,11 @@
 | Routing | Same network: direct. Other network: route via a gateway **in your own network**. Most specific route wins, `default` last. The other side needs a route back | [09-01](09-networking/01-switching-and-routing.md) |
 | IP forwarding | `net.ipv4.ip_forward = 1` in `/etc/sysctl.d/k8s.conf`, then `sysctl --system`. Off by default | [09-01](09-networking/01-switching-and-routing.md) |
 | Ping symptoms | `Network is unreachable` = no route on this host. Silence = no route back, no forwarding, or a firewall | [09-01](09-networking/01-switching-and-routing.md) |
+| Name resolution files | `/etc/nsswitch.conf` (`hosts: files dns`) → `/etc/hosts` first → `/etc/resolv.conf` (`nameserver`, `search`, `options ndots`) | [09-02](09-networking/02-dns-basics.md) |
+| DNS errors | `NXDOMAIN`, `Name or service not known` = wrong name. `Temporary failure`, timeout = server not answering | [09-02](09-networking/02-dns-basics.md) |
+| DNS tools | `getent`, `ping` read `/etc/hosts`; `nslookup`, `dig` don't. `dig` needs `+search` for short names | [09-02](09-networking/02-dns-basics.md) |
+| DNS records | A IPv4 · AAAA IPv6 · CNAME alias to one name (`ExternalName` Service) · SRV port + host | [09-02](09-networking/02-dns-basics.md) |
+| Pod DNS | Nameserver = `kube-dns` Service, usually `10.96.0.10`; `ndots:5` tries the search list first; a trailing dot skips it. Extra hosts: `spec.hostAliases` | [09-02](09-networking/02-dns-basics.md) |
 
 ## Cluster defaults (kubeadm)
 

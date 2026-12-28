@@ -1012,6 +1012,14 @@ ip route ; ip route get <ip>                     # table; which way a packet wou
 echo 'net.ipv4.ip_forward = 1' | sudo tee /etc/sysctl.d/k8s.conf ; sudo sysctl --system
 ```
 
+Name resolution ([09-02](09-networking/02-dns-basics.md)):
+
+```bash
+getent hosts <name> ; nslookup <name> ; dig +short <name>
+k run t --rm -it --image=busybox:1.36 --restart=Never -- nslookup web.dev.svc.cluster.local
+k exec <pod> -- cat /etc/resolv.conf
+```
+
 ## 10. Design and install a cluster
 
 ## 11. Install with kubeadm
