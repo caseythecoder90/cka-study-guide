@@ -315,6 +315,15 @@
 | Volume failures | PVC `Pending` → StorageClass provisioner or `WaitForFirstConsumer` · `FailedAttachVolume` → `k get volumeattachments` · `FailedMount` → driver's DaemonSet Pod on that node | [08-02](08-storage/02-container-storage-interface.md) |
 | Node storage paths | containerd layers `/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/`; Pod volumes `/var/lib/kubelet/pods/<uid>/volumes/`; `crictl imagefsinfo` | [08-01](08-storage/01-docker-storage.md) |
 
+## Networking
+
+| Fact | Value | Chapter |
+|---|---|---|
+| Node network lookups | Address `ip -br addr` · MAC `ip link show eth0` · default gateway `ip route` · path to an IP `ip route get <ip>` | [09-01](09-networking/01-switching-and-routing.md) |
+| Routing | Same network: direct. Other network: route via a gateway **in your own network**. Most specific route wins, `default` last. The other side needs a route back | [09-01](09-networking/01-switching-and-routing.md) |
+| IP forwarding | `net.ipv4.ip_forward = 1` in `/etc/sysctl.d/k8s.conf`, then `sysctl --system`. Off by default | [09-01](09-networking/01-switching-and-routing.md) |
+| Ping symptoms | `Network is unreachable` = no route on this host. Silence = no route back, no forwarding, or a firewall | [09-01](09-networking/01-switching-and-routing.md) |
+
 ## Cluster defaults (kubeadm)
 
 | Fact | Value |
