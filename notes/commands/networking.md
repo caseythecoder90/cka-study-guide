@@ -38,3 +38,30 @@ k run t --rm -it --image=busybox:1.36 --restart=Never -- nslookup web.dev.svc.cl
 k exec <pod> -- cat /etc/resolv.conf           # nameserver, search, ndots
 k get svc -n kube-system kube-dns              # the address Pods use for DNS
 ```
+
+## CoreDNS
+
+Chapter: [09-03](../09-networking/03-coredns-basics.md).
+
+```bash
+k -n kube-system get deploy,pods,svc -l k8s-app=kube-dns
+k -n kube-system get cm coredns -o yaml > coredns-backup.yaml   # before any change
+k -n kube-system edit cm coredns                                # the Corefile
+k -n kube-system rollout restart deploy coredns
+k -n kube-system logs -l k8s-app=kube-dns                       # Corefile errors name the line
+```
+
+## Network namespaces, bridges, NAT
+
+Chapter: [09-04](../09-networking/04-network-namespaces.md).
+
+```bash
+ip netns ; ip -n <ns> addr ; ip netns exec <ns> <command>   # list; look inside; run inside
+bridge link                                    # interfaces plugged into a bridge
+ip link show type bridge                       # cni0, docker0
+ip neigh                                       # ARP table: IP to MAC
+crictl inspectp <pod-id> | grep netns          # a Pod's network namespace
+iptables -t nat -L -n                          # NAT rules (look, don't flush)
+iptables -t nat -A POSTROUTING -s 192.168.15.0/24 ! -o v-net-0 -j MASQUERADE                      # out
+iptables -t nat -A PREROUTING -p tcp --dport 8080 -j DNAT --to-destination 192.168.15.2:80        # in
+```

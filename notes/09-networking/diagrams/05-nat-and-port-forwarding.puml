@@ -1,0 +1,19 @@
+@startuml
+!include ../../../tools/diagrams/cka-theme.puml
+
+rectangle "Going out: SNAT / MASQUERADE" <<group>> {
+  rectangle "blue\n<size:11>from 192.168.15.2</size>" as o1 <<accent>>
+  rectangle "Host changes the SOURCE\n<size:11>to its own address, 192.168.1.2</size>" as o2 <<good>>
+  rectangle "Other machine\n<size:11>sees 192.168.1.2, can reply</size>" as o3 <<plain>>
+  o1 --> o2
+  o2 --> o3
+}
+rectangle "Coming in: DNAT / port forwarding" <<group>> {
+  rectangle "Other machine\n<size:11>to 192.168.1.2:8080</size>" as i1 <<plain>>
+  rectangle "Host changes the DESTINATION\n<size:11>to 192.168.15.2:80</size>" as i2 <<good>>
+  rectangle "blue\n<size:11>web server on port 80</size>" as i3 <<accent>>
+  i1 --> i2
+  i2 --> i3
+}
+o1 -[hidden]right-> i1
+@enduml

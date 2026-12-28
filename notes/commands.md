@@ -1020,6 +1020,20 @@ k run t --rm -it --image=busybox:1.36 --restart=Never -- nslookup web.dev.svc.cl
 k exec <pod> -- cat /etc/resolv.conf
 ```
 
+CoreDNS ([09-03](09-networking/03-coredns-basics.md)):
+
+```bash
+k -n kube-system get cm coredns -o yaml > coredns-backup.yaml ; k -n kube-system edit cm coredns
+k -n kube-system rollout restart deploy coredns ; k -n kube-system logs -l k8s-app=kube-dns
+```
+
+Network namespaces and NAT ([09-04](09-networking/04-network-namespaces.md)):
+
+```bash
+ip netns ; ip netns exec <ns> ip addr ; bridge link
+iptables -t nat -L -n                            # look, don't flush
+```
+
 ## 10. Design and install a cluster
 
 ## 11. Install with kubeadm

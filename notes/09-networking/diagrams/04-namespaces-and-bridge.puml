@@ -1,0 +1,16 @@
+@startuml
+!include ../../../tools/diagrams/cka-theme.puml
+
+rectangle "Linux host" <<group>> {
+  rectangle "Namespace red\n<size:11>interface veth-red</size>\n<size:11>192.168.15.1/24</size>" as r <<accent>>
+  rectangle "Namespace blue\n<size:11>interface veth-blue</size>\n<size:11>192.168.15.2/24</size>" as b <<accent>>
+  rectangle "Bridge v-net-0: a virtual switch\n<size:11>the host's own address on it: 192.168.15.5</size>" as br <<good>>
+  rectangle "eth0: the host's real network card\n<size:11>192.168.1.2</size>" as e <<plain>>
+  r -[hidden]right-> b
+}
+rectangle "Other machines, internet" as net <<muted>>
+r -- br : cable end\nveth-red-br
+b -- br : cable end\nveth-blue-br
+br -- e : host routes\nbetween them
+e -- net
+@enduml
