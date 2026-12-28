@@ -78,3 +78,16 @@ iptables -t nat -S DOCKER                      # the DNAT rules behind -p
 PID=$(docker inspect -f '{{.State.Pid}}' <container>)      # Kubernetes node: crictl inspect <id> | grep '"pid"'
 nsenter -t $PID -n ip addr                     # the container's network, with the host's tools
 ```
+
+## CNI
+
+Chapter: [09-06](../09-networking/06-container-network-interface.md).
+
+```bash
+ls /etc/cni/net.d/                             # on a node: which plugin; the first file by name wins
+cat /etc/cni/net.d/*.conflist                  # "type" = the program in /opt/cni/bin
+ls /opt/cni/bin/
+k get pods -A -o wide | grep -Ei 'calico|cilium|flannel'      # one per node
+k describe node <node> | grep -A8 Conditions   # "cni plugin not initialized"
+journalctl -u containerd --since '10 min ago' | grep -i cni
+```
