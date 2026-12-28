@@ -71,7 +71,7 @@ Rescheduled on Dec 21, 2026: Security (section 7) took about three weeks longer 
 | 3 | Nov 16 - Nov 22 | **5 Application Lifecycle Management**, **6 Cluster Maintenance** (3 h 08 min) | ALM is review (new: autoscaling as admin). Cluster Maintenance is **new**: drain/cordon, kubeadm upgrade, etcd backup and restore — short videos, long labs | [x] |
 | 4 | Nov 23 - Nov 29 | **7 Security** part 1 — TLS, certificates, Certificates API, kubeconfig (about 2 h) | **New.** Lighter week (Thanksgiving Nov 26) | [x] |
 | 5 | Nov 30 - Dec 20 (ran 3 weeks) | **7 Security** part 2 — API groups, authorization, RBAC, ClusterRoles, ServiceAccounts, image security, security contexts, NetworkPolicies, kubectx/kubens, CRDs, controllers, operators (about 2 h) | RBAC and NetworkPolicies are review; everything around them took longer | [x] |
-| 6 | Dec 21 - Dec 27 | **8 Storage** (1 h 05 min) | Review: volumes, PVs, PVCs, StorageClasses. Holiday week, so a light load | [ ] |
+| 6 | Dec 21 - Dec 27 | **8 Storage** (1 h 05 min) | Review: volumes, PVs, PVCs, StorageClasses. Holiday week, so a light load | [x] |
 | 7 | Dec 28 - Jan 3 | **9 Networking** part 1 — Linux networking prerequisites, CNI, Pod networking (about 1 h 45 min) | **New.** Namespaces, bridges, routes, how a CNI plugin wires a Pod | [ ] |
 | 8 | Jan 4 - Jan 10 | **9 Networking** part 2 — Service networking, CoreDNS, Ingress, Gateway API (about 1 h 30 min) | **New** except Ingress. Gateway API is on the current curriculum | [ ] |
 | 9 | Jan 11 - Jan 17 | **10 Design and Install**, **11 kubeadm**, **12 Helm** (2 h 06 min) | kubeadm is **new** — build a real cluster (the [k8s-cluster-hetzner](https://github.com/caseythecoder90/k8s-cluster-hetzner) repo is a ready place to practice). Helm is review | [ ] |
