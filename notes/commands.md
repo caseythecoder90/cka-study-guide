@@ -1002,6 +1002,16 @@ k describe pvc <pvc>                             # why it is Pending
 
 ## 9. Networking
 
+Per-topic detail: [`commands/networking.md`](commands/networking.md).
+
+Interfaces and routes ([09-01](09-networking/01-switching-and-routing.md)):
+
+```bash
+ip -br addr ; ip link show eth0                  # addresses; state and MAC
+ip route ; ip route get <ip>                     # table; which way a packet would go
+echo 'net.ipv4.ip_forward = 1' | sudo tee /etc/sysctl.d/k8s.conf ; sudo sysctl --system
+```
+
 ## 10. Design and install a cluster
 
 ## 11. Install with kubeadm

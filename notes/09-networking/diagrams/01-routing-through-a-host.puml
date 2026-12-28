@@ -1,0 +1,16 @@
+@startuml
+!include ../../../tools/diagrams/cka-theme.puml
+left to right direction
+
+rectangle "Host A\n<size:11>eth0 192.168.1.5</size>\n<size:11>route: 192.168.2.0/24 via 192.168.1.6</size>" as a <<plain>>
+rectangle "Switch\n<size:11>network 192.168.1.0/24</size>" as s1 <<muted>>
+rectangle "Host B, acting as a router\n<size:11>eth0 192.168.1.6 · eth1 192.168.2.6</size>\n<size:11>net.ipv4.ip_forward = 1</size>" as b <<accent>>
+rectangle "Switch\n<size:11>network 192.168.2.0/24</size>" as s2 <<muted>>
+rectangle "Host C\n<size:11>eth0 192.168.2.5</size>\n<size:11>route: 192.168.1.0/24 via 192.168.2.6</size>" as c <<plain>>
+
+a --> s1 : request
+s1 --> b
+b --> s2 : forwarded
+s2 --> c
+c ..> a : reply needs C's own route back
+@enduml
