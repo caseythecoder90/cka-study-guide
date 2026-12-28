@@ -1,0 +1,19 @@
+@startuml
+!include ../../../tools/diagrams/cka-theme.puml
+left to right direction
+
+rectangle "kubelet\n<size:11>a Pod was scheduled here</size>" as k <<plain>>
+
+rectangle "Container runtime (containerd)" <<group>> {
+  rectangle "1. Creates the Pod's\nnetwork namespace" as r1 <<plain>>
+  rectangle "2. Reads the config\n<size:11>/etc/cni/net.d/</size>" as r2 <<plain>>
+  r1 --> r2
+}
+
+rectangle "3. CNI plugin\n<size:11>a program in /opt/cni/bin/</size>\n<size:11>veth pair, address, routes, NAT</size>" as p <<accent>>
+rectangle "4. Pod has an address\n<size:11>10.244.1.5</size>" as pod <<good>>
+
+k --> r1 : CRI:\nstart Pod
+r2 --> p : CNI:\nrun with ADD
+p --> pod : returns IP\nas JSON
+@enduml

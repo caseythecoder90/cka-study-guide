@@ -334,6 +334,9 @@
 | NAT | SNAT/MASQUERADE changes the source, going out (`POSTROUTING`). DNAT changes the destination, coming in (`PREROUTING`): NodePort, `docker -p`, port forwarding | [09-04](09-networking/04-network-namespaces.md) |
 | Look inside a container's network | On the node: `crictl inspect <id>` for the pid, then `nsenter -t <pid> -n ip addr`. `eth0@if7` = its other end is the node's interface number 7 | [09-05](09-networking/05-docker-networking.md) |
 | Host network | `hostNetwork: true` = no namespace of its own, uses the node's ports: one Pod per port per node | [09-05](09-networking/05-docker-networking.md) |
+| CNI | Runtime creates the namespace, then runs the plugin (`ADD`/`DEL`), which does cable, address, routes. Config `/etc/cni/net.d/` (first file by name wins), programs `/opt/cni/bin/`. The kubelet isn't involved | [09-06](09-networking/06-container-network-interface.md) |
+| No CNI installed | Nodes `NotReady` (`cni plugin not initialized`), CoreDNS `Pending`; control-plane Pods still run (host network) | [09-06](09-networking/06-container-network-interface.md) |
+| Kubernetes network model | Every Pod has a unique address · Pods reach Pods on any node without NAT · a node reaches its own Pods | [09-06](09-networking/06-container-network-interface.md) |
 
 ## Cluster defaults (kubeadm)
 

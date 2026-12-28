@@ -1040,6 +1040,13 @@ Inside a container's network ([09-05](09-networking/05-docker-networking.md)):
 crictl inspect <container-id> | grep '"pid"' ; nsenter -t <pid> -n ip addr
 ```
 
+CNI ([09-06](09-networking/06-container-network-interface.md)):
+
+```bash
+ls /etc/cni/net.d/ /opt/cni/bin/                 # on a node: configuration; programs
+k get pods -A -o wide | grep -Ei 'calico|cilium|flannel'
+```
+
 ## 10. Design and install a cluster
 
 ## 11. Install with kubeadm
