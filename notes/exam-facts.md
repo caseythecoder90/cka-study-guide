@@ -328,6 +328,10 @@
 | DNS tools | `getent`, `ping` read `/etc/hosts`; `nslookup`, `dig` don't. `dig` needs `+search` for short names | [09-02](09-networking/02-dns-basics.md) |
 | DNS records | A IPv4 · AAAA IPv6 · CNAME alias to one name (`ExternalName` Service) · SRV port + host | [09-02](09-networking/02-dns-basics.md) |
 | Pod DNS | Nameserver = `kube-dns` Service, usually `10.96.0.10`; `ndots:5` tries the search list first; a trailing dot skips it. Extra hosts: `spec.hostAliases` | [09-02](09-networking/02-dns-basics.md) |
+| CoreDNS objects | Deployment and ConfigMap `coredns`, Service `kube-dns`, label `k8s-app=kube-dns`, all in `kube-system`. Corefile = the ConfigMap | [09-03](09-networking/03-coredns-basics.md) |
+| Corefile | `zone:port { plugins }`. `kubernetes` = cluster names, `forward` = everything else, `fallthrough` = pass on unknown names. Line order doesn't matter. Extra domain: second block with `forward . <ip>` | [09-03](09-networking/03-coredns-basics.md) |
+| Pod network pieces | One network namespace per Pod · veth pair (`eth0` in the Pod, `veth...` on the node) · bridge `cni0` (Flannel). Pod namespaces: `ip netns`, `cni-<uuid>` | [09-04](09-networking/04-network-namespaces.md) |
+| NAT | SNAT/MASQUERADE changes the source, going out (`POSTROUTING`). DNAT changes the destination, coming in (`PREROUTING`): NodePort, `docker -p`, port forwarding | [09-04](09-networking/04-network-namespaces.md) |
 
 ## Cluster defaults (kubeadm)
 

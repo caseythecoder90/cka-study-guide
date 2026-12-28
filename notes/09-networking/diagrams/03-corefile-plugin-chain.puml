@@ -1,0 +1,21 @@
+@startuml
+!include ../../../tools/diagrams/cka-theme.puml
+left to right direction
+
+rectangle "Query\n<size:11>web.mycompany.com</size>" as q <<plain>>
+
+rectangle "CoreDNS: server block  .:53\n<size:11>any name, port 53</size>" <<group>> {
+  rectangle "cache\n<size:11>answered recently?</size>" as c <<plain>>
+  rectangle "hosts  (or kubernetes)\n<size:11>is it one of my names?</size>" as h <<accent>>
+  rectangle "forward . /etc/resolv.conf\n<size:11>ask another DNS server</size>" as f <<plain>>
+}
+rectangle "Answer" as a <<good>>
+rectangle "Upstream DNS" as u <<muted>>
+
+q --> c
+c --> h : not cached
+h --> f : not mine: fallthrough
+f --> u
+c --> a : cached
+h --> a : found
+@enduml
