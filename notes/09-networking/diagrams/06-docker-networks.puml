@@ -1,0 +1,25 @@
+@startuml
+!include ../../../tools/diagrams/cka-theme.puml
+
+rectangle "~--network none" <<groupBad>> {
+  rectangle "Container\n<size:11>only loopback</size>" as n1 <<plain>>
+  rectangle "No connection\n<size:11>to anything</size>" as n2 <<bad>>
+  n1 -[hidden]down-> n2
+}
+rectangle "~--network host" <<group>> {
+  rectangle "Container\n<size:11>no network of its own</size>\n<size:11>port 80 = the host's port 80</size>" as h1 <<plain>>
+  rectangle "Host eth0\n<size:11>192.168.1.10</size>" as h2 <<muted>>
+  h1 -- h2 : uses directly
+}
+rectangle "bridge (the default)" <<groupGood>> {
+  rectangle "Container 1\n<size:11>172.17.0.2</size>" as b1 <<accent>>
+  rectangle "Container 2\n<size:11>172.17.0.3</size>" as b2 <<accent>>
+  rectangle "docker0: a bridge\n<size:11>172.17.0.1</size>" as br <<good>>
+  rectangle "Host eth0\n<size:11>192.168.1.10</size>" as b3 <<muted>>
+  b1 -- br : veth
+  b2 -- br : veth
+  br -- b3 : NAT
+}
+n1 -[hidden]right-> h1
+h1 -[hidden]right-> b1
+@enduml

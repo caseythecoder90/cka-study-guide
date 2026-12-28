@@ -1034,6 +1034,12 @@ ip netns ; ip netns exec <ns> ip addr ; bridge link
 iptables -t nat -L -n                            # look, don't flush
 ```
 
+Inside a container's network ([09-05](09-networking/05-docker-networking.md)):
+
+```bash
+crictl inspect <container-id> | grep '"pid"' ; nsenter -t <pid> -n ip addr
+```
+
 ## 10. Design and install a cluster
 
 ## 11. Install with kubeadm
