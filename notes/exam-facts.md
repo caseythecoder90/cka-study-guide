@@ -44,7 +44,8 @@
 | kube-controller-manager | 10257 |
 | kube-proxy health | 10256 |
 | kube-proxy metrics (`/proxyMode` shows the mode) | 10249 |
-| NodePort range | 30000-32767 |
+| NodePort range | 30000-32767, TCP and UDP |
+| CNI, between nodes | Flannel UDP 8472 · Calico UDP 4789 (VXLAN) or TCP 179 (BGP) |
 
 ## How each component runs (kubeadm)
 
@@ -337,6 +338,8 @@
 | CNI | Runtime creates the namespace, then runs the plugin (`ADD`/`DEL`), which does cable, address, routes. Config `/etc/cni/net.d/` (first file by name wins), programs `/opt/cni/bin/`. The kubelet isn't involved | [09-06](09-networking/06-container-network-interface.md) |
 | No CNI installed | Nodes `NotReady` (`cni plugin not initialized`), CoreDNS `Pending`; control-plane Pods still run (host network) | [09-06](09-networking/06-container-network-interface.md) |
 | Kubernetes network model | Every Pod has a unique address · Pods reach Pods on any node without NAT · a node reaches its own Pods | [09-06](09-networking/06-container-network-interface.md) |
+| Port checks | On the node `sudo ss -tlnp`; from another `nc -zv -w 2 <ip> <port>`. Refused = nothing listening, timed out = firewall. Scheduler and controller manager listen on `127.0.0.1` only | [09-07](09-networking/07-cluster-node-networking.md) |
+| `logs`/`exec` fail, `get` works | API server can't reach that node's kubelet on 10250 | [09-07](09-networking/07-cluster-node-networking.md) |
 
 ## Cluster defaults (kubeadm)
 
