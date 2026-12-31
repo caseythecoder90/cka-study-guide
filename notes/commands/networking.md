@@ -91,3 +91,16 @@ k get pods -A -o wide | grep -Ei 'calico|cilium|flannel'      # one per node
 k describe node <node> | grep -A8 Conditions   # "cni plugin not initialized"
 journalctl -u containerd --since '10 min ago' | grep -i cni
 ```
+
+## Nodes and ports
+
+Chapter: [09-07](../09-networking/07-cluster-node-networking.md).
+
+```bash
+k get nodes -o wide                            # INTERNAL-IP; find its interface with ip -br addr
+sudo ss -tlnp                                  # listening TCP ports and their programs
+sudo ss -tlnp | grep kube-scheduler
+sudo ss -tnp | grep '"etcd"' | grep -c ':2379 '        # etcd's open client connections
+nc -zv -w 2 <node> 6443                        # refused = nothing listening; timed out = firewall
+sudo cat /sys/class/dmi/id/product_uuid        # must differ on every node
+```

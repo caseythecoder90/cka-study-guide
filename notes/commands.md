@@ -1047,6 +1047,12 @@ ls /etc/cni/net.d/ /opt/cni/bin/                 # on a node: configuration; pro
 k get pods -A -o wide | grep -Ei 'calico|cilium|flannel'
 ```
 
+Nodes and ports ([09-07](09-networking/07-cluster-node-networking.md)):
+
+```bash
+sudo ss -tlnp ; nc -zv -w 2 <node> 6443          # listening here; reachable there
+```
+
 ## 10. Design and install a cluster
 
 ## 11. Install with kubeadm
