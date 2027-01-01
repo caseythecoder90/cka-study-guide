@@ -1053,6 +1053,13 @@ Nodes and ports ([09-07](09-networking/07-cluster-node-networking.md)):
 sudo ss -tlnp ; nc -zv -w 2 <node> 6443          # listening here; reachable there
 ```
 
+Pod network ([09-08](09-networking/08-pod-networking.md)):
+
+```bash
+grep cluster-cidr /etc/kubernetes/manifests/kube-controller-manager.yaml
+k get pods -A -o wide ; ip route get <pod IP>    # test by Pod IP, then Service IP, then name
+```
+
 ## 10. Design and install a cluster
 
 ## 11. Install with kubeadm

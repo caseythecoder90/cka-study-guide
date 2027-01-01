@@ -340,6 +340,10 @@
 | Kubernetes network model | Every Pod has a unique address · Pods reach Pods on any node without NAT · a node reaches its own Pods | [09-06](09-networking/06-container-network-interface.md) |
 | Port checks | On the node `sudo ss -tlnp`; from another `nc -zv -w 2 <ip> <port>`. Refused = nothing listening, timed out = firewall. Scheduler and controller manager listen on `127.0.0.1` only | [09-07](09-networking/07-cluster-node-networking.md) |
 | `logs`/`exec` fail, `get` works | API server can't reach that node's kubelet on 10250 | [09-07](09-networking/07-cluster-node-networking.md) |
+| Pod to Pod across nodes | Each node has a slice (`/24`, Calico `/26` blocks) and a route to every other node's slice, directly or through a tunnel (`flannel.1`, `vxlan.calico`). Never NAT | [09-08](09-networking/08-pod-networking.md) |
+| Pod range | `--cluster-cidr` of the controller manager = `kubeadm init --pod-network-cidr`; per node `.spec.podCIDR` (Calico uses its own pool) | [09-08](09-networking/08-pod-networking.md) |
+| Which layer is broken | Test Pod IP → Service IP → name. First failure: CNI → kube-proxy/endpoints → CoreDNS | [09-08](09-networking/08-pod-networking.md) |
+| Subnet sizes | `/16` 65,536 · `/24` 256 · `/26` 64 addresses (blocks at 0, 64, 128, 192). `10.96.0.0/12` ends at `10.111.255.255` | [09-01](09-networking/01-switching-and-routing.md) |
 
 ## Cluster defaults (kubeadm)
 

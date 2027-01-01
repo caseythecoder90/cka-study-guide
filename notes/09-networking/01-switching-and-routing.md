@@ -22,6 +22,32 @@ ping 192.168.1.11
 | `192.168.1.10/24` | `192.168.1.11` | Same network: sent directly |
 | `192.168.1.10/24` | `192.168.2.10` | Another network: needs a router |
 
+### Reading the number after the slash
+
+An IPv4 address is 32 bits, written as four numbers of 8 bits (0 to 255). The number after the slash says how many bits, from the left, are **fixed** as the network's name. The rest is free for hosts.
+
+| Written | Fixed | Free | Range | Addresses |
+|---|---|---|---|---|
+| `10.0.0.0/8` | `10` | 3 numbers | `10.0.0.0` - `10.255.255.255` | 16,777,216 |
+| `10.244.0.0/16` | `10.244` | 2 numbers | `10.244.0.0` - `10.244.255.255` | 65,536 |
+| `10.244.1.0/24` | `10.244.1` | 1 number | `10.244.1.0` - `10.244.1.255` | 256 |
+| `10.244.1.5/32` | everything | nothing | `10.244.1.5` | 1 |
+
+**To check "is this address in that network?", compare only the fixed part.** `10.244.3.7` is in `10.244.0.0/16` (both start with `10.244`) but not in `10.244.1.0/24`.
+
+**When it isn't 8, 16 or 24,** the split falls inside one of the numbers. Find the block size: 2 to the power of the free bits **in that number**. Networks start at multiples of it.
+
+| Network | Split is in | Free bits there | Block | Range |
+|---|---|---|---|---|
+| `192.168.50.64/26` | 4th number | 32 - 26 = 6 | 64 | `.64` - `.127` (blocks start at 0, 64, 128, 192) |
+| `10.96.0.0/12` | 2nd number | 16 - 12 = 4 | 16 | `10.96.0.0` - `10.111.255.255` |
+
+Those two are worth knowing: `/26` is how Calico hands out Pod addresses, and `10.96.0.0/12` is kubeadm's default Service range.
+
+In a normal network the first address names the network and the last is for broadcast, so a `/24` has 254 usable ones. `255.255.255.0` is the older way to write `/24`.
+
+### The route to your own network
+
 Giving an interface an address also creates a route to its own network, automatically:
 
 ```text
