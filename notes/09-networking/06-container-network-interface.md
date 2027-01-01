@@ -98,6 +98,73 @@ ls /opt/cni/bin/
 
 **With several files, the first by name is used.** `05-cilium.conflist` beats `10-flannel.conflist`. A leftover file from an old plugin can therefore win.
 
+**Programs in `/opt/cni/bin/` prove nothing.** The basic set (`bridge`, `flannel`, `host-local`, ...) is installed with the container runtime, so `flannel` is often there on a Calico cluster. Only the configuration says what's used.
+
+### Reading a configuration
+
+A `.conflist` file has a `plugins` list, run in order. A `.conf` file describes a single plugin, with no list. containerd reads both, and `.json`; other files there, such as `calico-kubeconfig`, aren't configurations.
+
+**A simple one,** `10-bridge.conf`:
+
+```json
+{
+  "cniVersion": "1.0.0",
+  "name": "mynet",
+  "type": "bridge",
+  "bridge": "cni0",
+  "isGateway": true,
+  "ipMasq": true,
+  "ipam": {
+    "type": "host-local",
+    "subnet": "10.22.0.0/16",
+    "routes": [ { "dst": "0.0.0.0/0" } ]
+  }
+}
+```
+
+| Setting | What the plugin does with it |
+|---|---|
+| `type` | The program to run: `/opt/cni/bin/bridge` |
+| `bridge` | Name of the bridge it creates on the node |
+| `isGateway` | Gives the bridge an address (`10.22.0.1`), so it can be the Pods' gateway |
+| `ipMasq` | NAT for Pod traffic that leaves the Pod range |
+| `ipam.type` | The second program, which picks addresses: `/opt/cni/bin/host-local` |
+| `ipam.subnet` | The range it picks from |
+| `ipam.routes` | Routes inside the Pod. `0.0.0.0/0` = default route |
+
+Everything from [04](04-network-namespaces.md) is there, as settings instead of commands.
+
+**A real one,** Calico's `10-calico.conflist`, shortened:
+
+```json
+{
+  "name": "k8s-pod-network",
+  "cniVersion": "0.3.1",
+  "plugins": [
+    {
+      "type": "calico",
+      "ipam": { "type": "calico-ipam", "assign_ipv4": "true" },
+      "policy": { "type": "k8s" },
+      "kubernetes": { "kubeconfig": "/etc/cni/net.d/calico-kubeconfig" },
+      "log_file_path": "/var/log/calico/cni/cni.log"
+    },
+    { "type": "portmap", "snat": true, "capabilities": { "portMappings": true } }
+  ]
+}
+```
+
+| Setting | Meaning |
+|---|---|
+| `calico`, then `portmap` | Two programs for each Pod: the network, then `hostPort` support |
+| `calico-ipam` | Calico picks addresses itself, from its IP pool. That's why **there's no subnet in this file**: `k get ippools.crd.projectcalico.org -o yaml` |
+| `policy: k8s` | Enforces NetworkPolicies |
+| `kubeconfig` | The plugin talks to the API server with this file, for example to read the Pod's labels |
+| `log_file_path` | On the node. Look here when Pods hang in `ContainerCreating` |
+
+There's no `bridge` setting because Calico doesn't use one.
+
+Don't edit these files on a node that runs a complete solution: its DaemonSet writes them, and your change is overwritten.
+
 ## 5. Troubleshooting
 
 Order: node status → CNI Pods → files on the node → runtime logs.
@@ -126,6 +193,7 @@ Control-plane Pods run even without a CNI plugin, because they use the host netw
 | `bridge add <cid> <namespace>` | A simplified picture. The real call uses `CNI_COMMAND=ADD` and the other variables, plus the configuration on standard input. (`bridge` in a shell is a different tool, from iproute2) |
 | Kubernetes creates the namespace and calls the plugin | The **container runtime** does. The kubelet's CNI flags were removed in 1.24 |
 | Kubernetes creates Docker containers with `--network=none`, then calls the plugin | How it worked with dockershim. containerd and CRI-O call CNI themselves |
+| `ls` shows `10-bridge.conflist`, then `cat 10-bridge.conf` | Two different formats. The content shown, with `type` at the top level, belongs in a `.conf`; a `.conflist` needs a `plugins` list |
 | rkt as a current runtime | The project has ended. On Kubernetes nodes, CNI is called by containerd or CRI-O |
 
 **Docker doesn't use CNI:** it has its own model, CNM (Container Network Model). That's why `docker run --network=cni-bridge` fails.
@@ -135,6 +203,7 @@ Control-plane Pods run even without a CNI plugin, because they use the host netw
 ## Exam angle
 
 - **"Which CNI plugin does this cluster use?":** `ls /etc/cni/net.d/` on a node, or the Pods in `kube-system` and `kube-flannel`, `calico-system`, `cilium`.
+- **"Which Pod range does the plugin use?":** `ipam.subnet` in the configuration. If it isn't there, the solution keeps it elsewhere: Calico in its IP pool, Flannel in the ConfigMap `kube-flannel-cfg`.
 - **"Which program sets up Pod networking on this node?":** the `type` in that file; the program is in `/opt/cni/bin/`.
 - **"Install a CNI plugin":** apply the given manifest, wait for its Pods, then check that nodes turn `Ready`. If NetworkPolicies are required, Flannel is the wrong choice.
 - **Pod network range:** what you gave `kubeadm init --pod-network-cidr` must match the plugin's configuration. Flannel expects `10.244.0.0/16` by default.
