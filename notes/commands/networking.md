@@ -128,3 +128,16 @@ k get nodes -o custom-columns=NODE:.metadata.name,PODS:.spec.podCIDR
 k get ippools.crd.projectcalico.org -o yaml | grep -E 'cidr|blockSize'    # Calico: range
 k get blockaffinities.crd.projectcalico.org    # Calico: which node owns which block
 ```
+
+## Service networking
+
+Chapter: [09-10](../09-networking/10-service-networking.md).
+
+```bash
+grep service-cluster-ip-range /etc/kubernetes/manifests/kube-apiserver.yaml     # Service range
+grep cluster-cidr /etc/kubernetes/manifests/kube-controller-manager.yaml        # Pod range
+k get endpointslices -l kubernetes.io/service-name=<svc>                        # empty = selector or readiness
+sudo iptables-save -t nat | grep <svc>         # on a node: kube-proxy's rules; DNAT lines = Pods
+curl -s localhost:10249/proxyMode              # on a node
+k -n kube-system logs ds/kube-proxy | grep -i proxier
+```

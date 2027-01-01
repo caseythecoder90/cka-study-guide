@@ -31,7 +31,7 @@ One way it does this is with **iptables** rules — the default mode on Linux. I
 | Mode | How it works |
 |---|---|
 | `iptables` (default on Linux) | NAT rules in the kernel's netfilter tables; backends picked at random |
-| `ipvs` | The kernel's IPVS load balancer; more balancing algorithms. The docs now recommend `nftables` instead |
+| `ipvs` | The kernel's IPVS load balancer; more balancing algorithms. **Deprecated since 1.35**; use `nftables` instead |
 | `nftables` | The newer replacement for both, with better performance |
 
 Some CNI plugins (Cilium, for example) can replace kube-proxy entirely.
