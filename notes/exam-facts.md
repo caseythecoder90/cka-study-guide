@@ -354,6 +354,8 @@
 | Pod DNS record | `<ip-with-dashes>.<namespace>.pod.cluster.local`, e.g. `10-244-2-5.apps.pod.cluster.local`. The Pod's own name isn't in DNS | [09-11](09-networking/11-cluster-dns.md) |
 | Testing names | `busybox:1.28`: newer `nslookup` gives a false `NXDOMAIN` for `svc.ns`. First test: `kubernetes.default` | [09-11](09-networking/11-cluster-dns.md) |
 | `dnsPolicy` | `ClusterFirst` is the default; `Default` = the node's DNS; `ClusterFirstWithHostNet` for `hostNetwork` Pods | [09-11](09-networking/11-cluster-dns.md) |
+| DNS address of Pods | Kubelet: `clusterDNS`, `clusterDomain` in `/var/lib/kubelet/config.yaml`. Written into a Pod when it's created | [09-03](09-networking/03-coredns-basics.md) |
+| Corefile changes | Second domain: add it to the `kubernetes` line. Fixed name: `hosts { ... fallthrough }`. `proxy` and `upstream` no longer exist and stop CoreDNS | [09-03](09-networking/03-coredns-basics.md) |
 
 ## Cluster defaults (kubeadm)
 
