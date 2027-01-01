@@ -104,3 +104,15 @@ sudo ss -tnp | grep '"etcd"' | grep -c ':2379 '        # etcd's open client conn
 nc -zv -w 2 <node> 6443                        # refused = nothing listening; timed out = firewall
 sudo cat /sys/class/dmi/id/product_uuid        # must differ on every node
 ```
+
+## Pod network
+
+Chapter: [09-08](../09-networking/08-pod-networking.md).
+
+```bash
+k get pods -A -o wide                          # Pod addresses and nodes
+k get nodes -o custom-columns=NODE:.metadata.name,PODS:.spec.podCIDR      # each node's slice (not with Calico)
+grep cluster-cidr /etc/kubernetes/manifests/kube-controller-manager.yaml  # the cluster's Pod range
+ip route get <pod IP>                          # on a node: which way a packet goes
+k run t --rm -it --image=busybox:1.36 --restart=Never -- wget -qO- -T 3 http://<pod IP>:<port>
+```

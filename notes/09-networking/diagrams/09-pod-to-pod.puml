@@ -1,0 +1,19 @@
+@startuml
+!include ../../../tools/diagrams/cka-theme.puml
+
+rectangle "Node 1   192.168.1.11\n<size:11>Pods: 10.244.1.0/24</size>" <<group>> {
+  rectangle "pod-a\n<size:11>10.244.1.2</size>" as a <<accent>>
+  rectangle "cni0\n<size:11>10.244.1.1</size>" as c1 <<good>>
+  rectangle "Node's routes\n<size:11>10.244.2.0/24 via 192.168.1.12</size>" as r1 <<plain>>
+  a --> c1 : 1. default route
+  c1 --> r1 : 2. look up
+}
+rectangle "Node 2   192.168.1.12\n<size:11>Pods: 10.244.2.0/24</size>" <<group>> {
+  rectangle "pod-c\n<size:11>10.244.2.2</size>" as c <<accent>>
+  rectangle "cni0\n<size:11>10.244.2.1</size>" as c2 <<good>>
+  rectangle "Node's routes\n<size:11>10.244.2.0/24 dev cni0</size>" as r2 <<plain>>
+  c2 -up-> c : 5. deliver
+  r2 -up-> c2 : 4. mine
+}
+r1 -right-> r2 : 3. node network
+@enduml
