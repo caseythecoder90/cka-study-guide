@@ -351,6 +351,9 @@
 | Service range | `--service-cluster-ip-range` (API server), kubeadm `10.96.0.0/12`. Pod range: `--cluster-cidr` (controller manager) | [09-10](09-networking/10-service-networking.md) |
 | Service fails | No endpoints → selector or readiness. Endpoints → `targetPort`. New Services fail, old work → kube-proxy down | [09-10](09-networking/10-service-networking.md) |
 | kube-proxy modes | `iptables` default, `nftables` successor, `ipvs` deprecated (1.35), `userspace` removed | [09-10](09-networking/10-service-networking.md) |
+| Pod DNS record | `<ip-with-dashes>.<namespace>.pod.cluster.local`, e.g. `10-244-2-5.apps.pod.cluster.local`. The Pod's own name isn't in DNS | [09-11](09-networking/11-cluster-dns.md) |
+| Testing names | `busybox:1.28`: newer `nslookup` gives a false `NXDOMAIN` for `svc.ns`. First test: `kubernetes.default` | [09-11](09-networking/11-cluster-dns.md) |
+| `dnsPolicy` | `ClusterFirst` is the default; `Default` = the node's DNS; `ClusterFirstWithHostNet` for `hostNetwork` Pods | [09-11](09-networking/11-cluster-dns.md) |
 
 ## Cluster defaults (kubeadm)
 

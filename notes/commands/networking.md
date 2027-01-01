@@ -141,3 +141,14 @@ sudo iptables-save -t nat | grep <svc>         # on a node: kube-proxy's rules; 
 curl -s localhost:10249/proxyMode              # on a node
 k -n kube-system logs ds/kube-proxy | grep -i proxier
 ```
+
+## Cluster DNS names
+
+Chapter: [09-11](../09-networking/11-cluster-dns.md). `busybox:1.28`, because newer versions fail on short names with a dot.
+
+```bash
+k run t --rm -it --image=busybox:1.28 --restart=Never -- nslookup <svc>.<namespace>
+k run t --rm -it --image=busybox:1.28 --restart=Never -- nslookup 10-244-2-5.<namespace>.pod.cluster.local  # Pod, by IP
+k run t --rm -it --image=busybox:1.28 --restart=Never -- nslookup kubernetes.default      # does DNS work at all?
+nslookup <svc>.<namespace>.svc.cluster.local 10.96.0.10                                   # from a node
+```

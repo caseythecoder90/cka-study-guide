@@ -76,7 +76,7 @@ Getting from a name to a Pod takes two separate steps:
 ![CoreDNS resolves the name to the ClusterIP, then the rules on the node rewrite the destination to one Pod](./diagrams/41-name-to-pod.svg)
 
 ```bash
-kubectl run tmp --image=busybox --rm -it --restart=Never -- nslookup back-end
+kubectl run tmp --image=busybox:1.28 --rm -it --restart=Never -- nslookup back-end
 kubectl run tmp --image=busybox --rm -it --restart=Never -- wget -qO- -T 3 http://back-end:80
 ```
 
