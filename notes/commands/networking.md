@@ -49,6 +49,7 @@ k -n kube-system get cm coredns -o yaml > coredns-backup.yaml   # before any cha
 k -n kube-system edit cm coredns                                # the Corefile
 k -n kube-system rollout restart deploy coredns
 k -n kube-system logs -l k8s-app=kube-dns                       # Corefile errors name the line
+grep -A2 clusterDNS /var/lib/kubelet/config.yaml                 # on a node: the DNS address given to Pods
 ```
 
 ## Network namespaces, bridges, NAT
