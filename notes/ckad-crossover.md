@@ -38,7 +38,7 @@
 | ClusterIP, NodePort, LoadBalancer and endpoints | [NodePort](https://github.com/caseythecoder90/ckad-exam-prep/blob/main/notes/01-core-concepts/08-services-nodeport.md) · [ClusterIP](https://github.com/caseythecoder90/ckad-exam-prep/blob/main/notes/01-core-concepts/09-services-clusterip.md) | Review — add kube-proxy modes and Service CIDR | [02-09](02-core-concepts/09-kube-proxy.md) (kube-proxy) · [02-14](02-core-concepts/14-services.md) (NodePort, EndpointSlices, ExternalName) · [02-15](02-core-concepts/15-services-clusterip.md) (ClusterIP) · [02-16](02-core-concepts/16-services-loadbalancer.md) (LoadBalancer) · [09-10](09-networking/10-service-networking.md) (ranges, rules, troubleshooting) |
 | Gateway API for ingress traffic | — (KCNA has the theory) | **New** hands-on | |
 | Ingress controllers and resources | [Ingress](https://github.com/caseythecoder90/ckad-exam-prep/blob/main/notes/07-services-and-networking/03-ingress.md) | Review — add installing a controller | |
-| CoreDNS | — | **New** | [02-15](02-core-concepts/15-services-clusterip.md) (Service names) · [02-17](02-core-concepts/17-namespaces.md) (names across namespaces) · [09-02](09-networking/02-dns-basics.md) (DNS on Linux and in Pods) · [09-03](09-networking/03-coredns-basics.md) (Corefile) |
+| CoreDNS | — | **New** | [02-15](02-core-concepts/15-services-clusterip.md) (Service names) · [02-17](02-core-concepts/17-namespaces.md) (names across namespaces) · [09-02](09-networking/02-dns-basics.md) (DNS on Linux and in Pods) · [09-03](09-networking/03-coredns-basics.md) (Corefile) · [09-11](09-networking/11-cluster-dns.md) (names) |
 
 ## Storage — 10%
 

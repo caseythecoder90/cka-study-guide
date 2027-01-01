@@ -189,7 +189,7 @@ It is like saving a contact in your phone: "Database" points to a number. Callin
 To see it from inside the cluster:
 
 ```bash
-kubectl run tmp --image=busybox --rm -it --restart=Never -- nslookup my-service.prod
+kubectl run tmp --image=busybox:1.28 --rm -it --restart=Never -- nslookup my-service.prod
 # Shows the canonical name my.database.example.com
 ```
 

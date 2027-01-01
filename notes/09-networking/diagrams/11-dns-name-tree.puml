@@ -1,0 +1,22 @@
+@startuml
+!include ../../../tools/diagrams/cka-theme.puml
+
+rectangle "cluster.local\n<size:11>the cluster's domain</size>" as root <<accent>>
+rectangle "svc\n<size:11>Services</size>" as svc <<plain>>
+rectangle "pod\n<size:11>Pods, by IP</size>" as pod <<plain>>
+rectangle "apps\n<size:11>namespace</size>" as ns1 <<plain>>
+rectangle "apps\n<size:11>namespace</size>" as ns2 <<plain>>
+rectangle "web-service\n<size:11>10.107.37.188 (ClusterIP)</size>" as web <<good>>
+rectangle "db (headless)\n<size:11>10.244.1.7 and 10.244.2.8 (Pods)</size>" as db <<good>>
+rectangle "10-244-2-5\n<size:11>10.244.2.5</size>" as p <<muted>>
+rectangle "db-0\n<size:11>10.244.1.7 (one Pod)</size>" as db0 <<good>>
+
+root --> svc
+root --> pod
+svc --> ns1
+pod --> ns2
+ns1 --> web
+ns1 --> db
+ns2 --> p
+db --> db0
+@enduml

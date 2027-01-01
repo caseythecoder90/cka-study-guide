@@ -306,7 +306,7 @@ kubectl describe svc myapp-service               # Selector, TargetPort, Endpoin
 kubectl get endpointslices -l kubernetes.io/service-name=myapp-service
 kubectl get pods --show-labels                   # compare with the selector
 curl http://<node-ip>:30008
-kubectl run tmp --image=busybox --rm -it --restart=Never -- nslookup my-service
+kubectl run tmp --image=busybox:1.28 --rm -it --restart=Never -- nslookup my-service
 ```
 
 ### 2o. ClusterIP Services (chapter 02-15)
@@ -317,8 +317,8 @@ Per-topic detail: [`commands/services.md`](commands/services.md#clusterip).
 kubectl expose deployment back-end --port=80 --target-port=8080 --dry-run=client -o yaml > svc.yaml
 kubectl create service clusterip back-end --tcp=80:8080 --dry-run=client -o yaml > svc.yaml   # fix the selector
 kubectl create service clusterip db --clusterip=None --dry-run=client -o yaml                  # headless
-kubectl run tmp --image=busybox --rm -it --restart=Never -- nslookup back-end
-kubectl run tmp --image=busybox --rm -it --restart=Never -- nslookup back-end.prod
+kubectl run tmp --image=busybox:1.28 --rm -it --restart=Never -- nslookup back-end
+kubectl run tmp --image=busybox:1.28 --rm -it --restart=Never -- nslookup back-end.prod
 kubectl run tmp --image=busybox --rm -it --restart=Never -- wget -qO- -T 3 http://back-end:80
 kubectl -n kube-system get pods -l k8s-app=kube-dns
 ```
@@ -348,7 +348,7 @@ kubectl get pods -A
 kubectl config set-context --current --namespace=dev
 kubectl config view --minify | grep namespace
 kubectl api-resources --namespaced=false
-kubectl run tmp --image=busybox --rm -it --restart=Never -- nslookup db-service.dev
+kubectl run tmp --image=busybox:1.28 --rm -it --restart=Never -- nslookup db-service.dev
 kubectl exec <pod> -- cat /etc/resolv.conf
 kubectl create quota compute-quota -n dev --hard=pods=10,requests.cpu=4,requests.memory=5Gi
 kubectl describe quota -n dev
@@ -1072,6 +1072,13 @@ Service networking ([09-10](09-networking/10-service-networking.md)):
 ```bash
 grep service-cluster-ip-range /etc/kubernetes/manifests/kube-apiserver.yaml
 k get endpointslices -l kubernetes.io/service-name=<svc> ; sudo iptables-save -t nat | grep <svc>
+```
+
+Cluster DNS names ([09-11](09-networking/11-cluster-dns.md)):
+
+```bash
+k run t --rm -it --image=busybox:1.28 --restart=Never -- nslookup <svc>.<namespace>
+k run t --rm -it --image=busybox:1.28 --restart=Never -- nslookup <ip-with-dashes>.<namespace>.pod.cluster.local
 ```
 
 ## 10. Design and install a cluster

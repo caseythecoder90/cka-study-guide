@@ -29,10 +29,10 @@ kubectl config set-context --current --namespace=default
 
 ```bash
 kubectl exec <pod> -n dev -- cat /etc/resolv.conf                                    # search list
-kubectl run tmp --image=busybox --rm -it --restart=Never -n dev -- nslookup db-service
-kubectl run tmp --image=busybox --rm -it --restart=Never -- nslookup db-service.dev
-kubectl run tmp --image=busybox --rm -it --restart=Never -- nslookup db-service.dev.svc.cluster.local
-kubectl run tmp --image=busybox --rm -it --restart=Never -- nslookup web-0.nginx.prod   # StatefulSet Pod
+kubectl run tmp --image=busybox:1.28 --rm -it --restart=Never -n dev -- nslookup db-service
+kubectl run tmp --image=busybox:1.28 --rm -it --restart=Never -- nslookup db-service.dev
+kubectl run tmp --image=busybox:1.28 --rm -it --restart=Never -- nslookup db-service.dev.svc.cluster.local
+kubectl run tmp --image=busybox:1.28 --rm -it --restart=Never -- nslookup web-0.nginx.prod   # StatefulSet Pod
 ```
 
 ## Quotas

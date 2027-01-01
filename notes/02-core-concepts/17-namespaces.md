@@ -200,7 +200,7 @@ The manifests are in [`examples/namespaces/`](../../examples/namespaces/).
 
 - **Wrong namespace is the classic lost-points mistake.** Read the task for a namespace, use `-n <ns>` or set it in the manifest, and verify with `kubectl get ... -n <ns>`. Reset with `kubectl config set-context --current --namespace=default` if you changed it.
 - **Finding something:** `kubectl get pods -A | grep <name>`. Control plane Pods and CoreDNS are in `kube-system`.
-- **Connection between namespaces fails with a name error?** The short name only searches the caller's namespace. Use `<service>.<namespace>`. Test: `kubectl run tmp --image=busybox --rm -it --restart=Never -n <ns> -- nslookup <service>.<other-ns>`.
+- **Connection between namespaces fails with a name error?** The short name only searches the caller's namespace. Use `<service>.<namespace>`. Test: `kubectl run tmp --image=busybox:1.28 --rm -it --restart=Never -n <ns> -- nslookup <service>.<other-ns>`.
 - **Pods rejected after a quota was added?** `kubectl describe quota -n <ns>`, then add requests and limits to the Pod or Deployment. A Deployment's failures appear in `kubectl describe rs`, not on any Pod.
 - **Trap:** Services select Pods only in their own namespace, and `kubectl delete namespace` cannot be undone.
 - **Distractor:** "namespaces provide network isolation". They do not, without a NetworkPolicy.
