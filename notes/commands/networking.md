@@ -86,7 +86,8 @@ Chapter: [09-06](../09-networking/06-container-network-interface.md).
 ```bash
 ls /etc/cni/net.d/                             # on a node: which plugin; the first file by name wins
 cat /etc/cni/net.d/*.conflist                  # "type" = the program in /opt/cni/bin
-ls /opt/cni/bin/
+ls /opt/cni/bin/                               # installed, not necessarily used
+sudo tail /var/log/calico/cni/cni.log          # Calico's plugin log on the node
 k get pods -A -o wide | grep -Ei 'calico|cilium|flannel'      # one per node
 k describe node <node> | grep -A8 Conditions   # "cni plugin not initialized"
 journalctl -u containerd --since '10 min ago' | grep -i cni
