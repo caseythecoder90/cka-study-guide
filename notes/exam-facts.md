@@ -345,6 +345,8 @@
 | Pod range | `--cluster-cidr` of the controller manager = `kubeadm init --pod-network-cidr`; per node `.spec.podCIDR` (Calico uses its own pool) | [09-08](09-networking/08-pod-networking.md) |
 | Which layer is broken | Test Pod IP → Service IP → name. First failure: CNI → kube-proxy/endpoints → CoreDNS | [09-08](09-networking/08-pod-networking.md) |
 | Subnet sizes | `/16` 65,536 · `/24` 256 · `/26` 64 addresses (blocks at 0, 64, 128, 192). `10.96.0.0/12` ends at `10.111.255.255` | [09-01](09-networking/01-switching-and-routing.md) |
+| IPAM | `host-local`: one file per used address in `/var/lib/cni/networks/<name>/`, range per node (`/24` from the controller manager, `--node-cidr-mask-size`). Calico: `/26` blocks. 110 Pods per node by default | [09-09](09-networking/09-ipam.md) |
+| `no IP addresses available in range set` | Node's range is full, or leftover files in `/var/lib/cni/networks/` | [09-09](09-networking/09-ipam.md) |
 
 ## Cluster defaults (kubeadm)
 

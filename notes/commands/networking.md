@@ -117,3 +117,14 @@ grep cluster-cidr /etc/kubernetes/manifests/kube-controller-manager.yaml  # the 
 ip route get <pod IP>                          # on a node: which way a packet goes
 k run t --rm -it --image=busybox:1.36 --restart=Never -- wget -qO- -T 3 http://<pod IP>:<port>
 ```
+
+## Pod addresses (IPAM)
+
+Chapter: [09-09](../09-networking/09-ipam.md).
+
+```bash
+ls /var/lib/cni/networks/<network name>/       # on a node: one file per used address (host-local)
+k get nodes -o custom-columns=NODE:.metadata.name,PODS:.spec.podCIDR
+k get ippools.crd.projectcalico.org -o yaml | grep -E 'cidr|blockSize'    # Calico: range
+k get blockaffinities.crd.projectcalico.org    # Calico: which node owns which block
+```

@@ -1060,6 +1060,13 @@ grep cluster-cidr /etc/kubernetes/manifests/kube-controller-manager.yaml
 k get pods -A -o wide ; ip route get <pod IP>    # test by Pod IP, then Service IP, then name
 ```
 
+Pod addresses ([09-09](09-networking/09-ipam.md)):
+
+```bash
+ls /var/lib/cni/networks/<network name>/         # on a node: used addresses (host-local)
+k get blockaffinities.crd.projectcalico.org      # Calico: which node owns which block
+```
+
 ## 10. Design and install a cluster
 
 ## 11. Install with kubeadm
