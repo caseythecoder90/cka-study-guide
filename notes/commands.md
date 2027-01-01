@@ -1067,6 +1067,13 @@ ls /var/lib/cni/networks/<network name>/         # on a node: used addresses (ho
 k get blockaffinities.crd.projectcalico.org      # Calico: which node owns which block
 ```
 
+Service networking ([09-10](09-networking/10-service-networking.md)):
+
+```bash
+grep service-cluster-ip-range /etc/kubernetes/manifests/kube-apiserver.yaml
+k get endpointslices -l kubernetes.io/service-name=<svc> ; sudo iptables-save -t nat | grep <svc>
+```
+
 ## 10. Design and install a cluster
 
 ## 11. Install with kubeadm
